@@ -529,6 +529,48 @@
       gap: 4px;
     }
 
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .font-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .font-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Font scale modifiers on #devotionalCard */
+    .card.fs-lg .day-title { font-size: 27px; }
+    .card.fs-lg .verse-text { font-size: 20px; }
+    .card.fs-lg .section-body { font-size: 21px; }
+    .card.fs-lg .quote-highlight { font-size: 18.5px; }
+    .card.fs-lg .question-list li { font-size: 20px; }
+    .card.fs-lg .prayer-box { font-size: 20px; }
+
+    .card.fs-xl .day-title { font-size: 30px; }
+    .card.fs-xl .verse-text { font-size: 23px; }
+    .card.fs-xl .section-body { font-size: 24px; }
+    .card.fs-xl .quote-highlight { font-size: 21px; }
+    .card.fs-xl .question-list li { font-size: 22.5px; }
+    .card.fs-xl .prayer-box { font-size: 22.5px; }
+
     .day-title {
       font-size: 24px;
       font-weight: 700;
@@ -1010,6 +1052,8 @@
 
   <script>
     const STORAGE_KEY = "yesoo_qt_completed_dates_v2";
+    const FONT_KEY = "yesoo_qt_font_size_v1";
+    let fontSizeMode = localStorage.getItem(FONT_KEY) || "md";
 
     // 주차별 데이터 (매주 일요일 설교 + 월~토 6일 묵상)
     const WEEKS = [
@@ -1031,7 +1075,7 @@
           {
             date: "2026-11-23",
             dow: "월",
-            label: "DAY 1 · 11/23 (월)",
+            label: "11/23 (월)",
             title: "선 넘지 말라 · 부정한 불을 쏟으라",
             verseRef: "민수기 16:37, 40",
             verseText: "너는 제사장 아론의 아들 엘르아살에게 명령하여 붙는 불 가운데에서 향로를 가져다가 그 불을 다른 곳에 쏟으라 그 향로는 거룩함이니라",
@@ -1048,7 +1092,7 @@
           {
             date: "2026-11-24",
             dow: "화",
-            label: "DAY 2 · 11/24 (화)",
+            label: "11/24 (화)",
             title: "동물이 아니라 내 죄를 태우는 번제단",
             verseRef: "민수기 16:38",
             verseText: "사람들은 범죄하여 그들의 생명을 스스로 해하였거니와 그들이 향로를 여호와 앞에 드렸으므로 그것이 거룩하게 되었나니 그 향로를 쳐서 제단을 싸는 철판을 만들라",
@@ -1065,7 +1109,7 @@
           {
             date: "2026-11-25",
             dow: "수",
-            label: "DAY 3 · 11/25 (수)",
+            label: "11/25 (수)",
             title: "편판은 십자가의 그림자다",
             verseRef: "히브리서 9:12",
             verseText: "염소와 송아지의 피로 하지 아니하고 오직 자기의 피로 영원한 속죄를 이루사 단번에 성소에 들어가셨느니라",
@@ -1082,7 +1126,7 @@
           {
             date: "2026-11-26",
             dow: "목",
-            label: "DAY 4 · 11/26 (목)",
+            label: "11/26 (목)",
             title: "나를 못 박는 거룩한 목수",
             verseRef: "갈라디아서 5:24",
             verseText: "그리스도 예수의 사람들은 육체와 함께 그 정욕과 탐심을 십자가에 못 박았느니라",
@@ -1099,7 +1143,7 @@
           {
             date: "2026-11-27",
             dow: "금",
-            label: "DAY 5 · 11/27 (금)",
+            label: "11/27 (금)",
             title: "망치 기도와 주님의 중보 소리",
             verseRef: "로마서 8:34",
             verseText: "누가 정죄하리요 죽으실 뿐 아니라 다시 살아나신 이는 그리스도 예수시니 그는 하나님 우편에 계신 자요 우리를 위하여 간구하시는 자시니라",
@@ -1116,7 +1160,7 @@
           {
             date: "2026-11-28",
             dow: "토",
-            label: "DAY 6 · 11/28 (토)",
+            label: "11/28 (토)",
             title: "광야를 통과하는 믿음의 순례자",
             verseRef: "민수기 16:40 · 찬양 '광야를 지나며'",
             verseText: "여호와께서 모세를 시켜 그에게 명령하신 대로 하였더라",
@@ -1308,14 +1352,15 @@
         </button>
       `;
 
-      week.days.forEach((d, idx) => {
+      week.days.forEach((d) => {
         const active = selectedDate === d.date ? "active" : "";
         const done = completedDates.includes(d.date) ? "completed" : "";
+        const shortDate = `${Number(d.date.slice(5, 7))}/${Number(d.date.slice(8, 10))}`;
         tabsHtml += `
           <button type="button" class="day-tab ${active} ${done}" data-date="${d.date}">
             <span class="done-dot"></span>
             <span class="dow">${d.dow}</span>
-            <span class="day-num">D${idx + 1}</span>
+            <span class="day-num">${shortDate}</span>
           </button>
         `;
       });
@@ -1327,6 +1372,14 @@
 
       // Main Card
       const cardEl = document.getElementById("devotionalCard");
+      cardEl.className = "card" + (fontSizeMode === "lg" ? " fs-lg" : fontSizeMode === "xl" ? " fs-xl" : "");
+      const fontControlsHtml = `
+        <div class="font-controls" role="group" aria-label="글꼴 크기">
+          <button type="button" class="font-btn ${fontSizeMode === "md" ? "active" : ""}" data-fs="md">보통</button>
+          <button type="button" class="font-btn ${fontSizeMode === "lg" ? "active" : ""}" data-fs="lg">크게</button>
+          <button type="button" class="font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">아주크게</button>
+        </div>
+      `;
       const isDone = completedDates.includes(selectedDate);
 
       if (entry.type === "sunday") {
@@ -1347,8 +1400,8 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <span class="day-pill sunday">주일 예배 · ${week.sundayDate}</span>
-            <span class="done-badge ${isDone ? "visible" : ""}">✓ 시청 완료</span>
+            <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
+            ${fontControlsHtml}
           </div>
           <h2 class="day-title">${week.title}</h2>
 
@@ -1384,7 +1437,7 @@
         cardEl.innerHTML = `
           <div class="day-header">
             <span class="day-pill">${item.label}</span>
-            <span class="done-badge ${isDone ? "visible" : ""}">✓ 묵상 완료</span>
+            ${fontControlsHtml}
           </div>
           <h2 class="day-title">${item.title}</h2>
 
@@ -1422,6 +1475,14 @@
           </div>
         `;
       }
+
+      cardEl.querySelectorAll(".font-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          fontSizeMode = btn.dataset.fs;
+          try { localStorage.setItem(FONT_KEY, fontSizeMode); } catch {}
+          render();
+        });
+      });
 
       // Complete button
       const completeBtn = document.getElementById("completeBtn");
@@ -1546,14 +1607,14 @@
 
       // Measure height dynamically with large readable fonts + web-app style header & footer
       let totalH = 310;
-      tctx.font = `700 58px ${fontBase}`;
+      tctx.font = `700 64px ${fontBase}`;
       const titleLines = wrapKoreanText(tctx, mainTitle, TEXT_W);
-      totalH += titleLines.length * 76 + 42;
+      totalH += titleLines.length * 84 + 44;
 
       const measuredBlocks = blocks.map(b => {
-        tctx.font = `400 42px ${fontBase}`;
+        tctx.font = `400 48px ${fontBase}`;
         const lines = wrapKoreanText(tctx, b.text, TEXT_W - 40);
-        const boxH = 76 + lines.length * 60 + 34;
+        const boxH = 84 + lines.length * 68 + 38;
         totalH += boxH + 26;
         return { ...b, lines, boxH };
       });
@@ -1611,10 +1672,10 @@
 
       let curY = cardY + 70;
       ctx.fillStyle = "#1f2421";
-      ctx.font = `700 58px ${fontBase}`;
+      ctx.font = `700 64px ${fontBase}`;
       titleLines.forEach(line => {
         ctx.fillText(line, PAD + CARD_PAD, curY);
-        curY += 76;
+        curY += 84;
       });
       curY += 24;
 
@@ -1630,15 +1691,15 @@
         }
 
         ctx.fillStyle = isSun ? "#9e3f31" : "#2c5545";
-        ctx.font = `700 33px ${fontBase}`;
+        ctx.font = `700 36px ${fontBase}`;
         ctx.fillText(`${b.num}  ${b.label}`, PAD + CARD_PAD + 24, curY + 52);
 
         ctx.fillStyle = "#1f2421";
-        ctx.font = `400 42px ${fontBase}`;
-        let ty = curY + 110;
+        ctx.font = `400 48px ${fontBase}`;
+        let ty = curY + 120;
         b.lines.forEach(line => {
           ctx.fillText(line, PAD + CARD_PAD + 24, ty);
-          ty += 60;
+          ty += 68;
         });
 
         curY += b.boxH + 26;
