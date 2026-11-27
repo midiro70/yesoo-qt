@@ -2494,7 +2494,7 @@
             wrapKakao(d.summary),
             ``,
             `■ 나눔 질문`,
-            ...d.questions.map((q, i) => `${i + 1}. ${q}`),
+            ...(d.questions.length > 1 ? d.questions.map((q, i) => `${i + 1}. ${q}`) : d.questions),
             ``,
             `■ 오늘의 실천`,
             wrapKakao(d.action),
