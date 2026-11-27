@@ -606,6 +606,26 @@
       background: #e2e8f0;
     }
 
+    .card-settings-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 8px 10px;
+      margin: -4px 0 14px;
+      border-radius: 12px;
+      background: #f6f2e8;
+      border: 1px solid #e7dfc8;
+    }
+
+    .tts-play-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
     .tts-bar {
       display: flex;
       align-items: center;
@@ -1965,6 +1985,18 @@
           <button type="button" class="font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">가++</button>
         </div>
       `;
+      const settingsBarHtml = `
+        <div class="card-settings-bar">
+          ${fontControlsHtml}
+          <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
+            <button type="button" class="tts-rate-btn" data-rate="0.5">0.5x</button>
+            <button type="button" class="tts-rate-btn" data-rate="0.75">0.75x</button>
+            <button type="button" class="tts-rate-btn" data-rate="1">1x</button>
+            <button type="button" class="tts-rate-btn" data-rate="1.25">1.25x</button>
+            <button type="button" class="tts-rate-btn" data-rate="1.5">1.5x</button>
+          </div>
+        </div>
+      `;
       const isDone = completedDates.includes(selectedDate);
 
       if (entry.type === "sunday") {
@@ -1984,26 +2016,15 @@
              </a>`;
 
         cardEl.innerHTML = `
+          ${settingsBarHtml}
           <div class="day-header">
-            <div class="day-header-left">
-              <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
-              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★" : "☆"}</button>
-            </div>
-            ${fontControlsHtml}
+            <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
+            <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
           </div>
           <h2 class="day-title">${week.title}</h2>
-          <div class="tts-bar" id="ttsBar">
-            <div class="tts-left">
-              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 듣기</button>
-              <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
-            </div>
-            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
-              <button type="button" class="tts-rate-btn" data-rate="0.5">0.5x</button>
-              <button type="button" class="tts-rate-btn" data-rate="0.75">0.75x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1">1x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.25">1.25x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.5">1.5x</button>
-            </div>
+          <div class="tts-play-row">
+            <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 오늘의 말씀 듣기</button>
+            <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
           </div>
 
           ${playerHtml}
@@ -2037,26 +2058,15 @@
         const questionsHtml = item.questions.map(q => `<li>${q}</li>`).join("");
 
         cardEl.innerHTML = `
+          ${settingsBarHtml}
           <div class="day-header">
-            <div class="day-header-left">
-              <span class="day-pill">${item.label}</span>
-              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★" : "☆"}</button>
-            </div>
-            ${fontControlsHtml}
+            <span class="day-pill">${item.label}</span>
+            <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
           </div>
           <h2 class="day-title">${item.title}</h2>
-          <div class="tts-bar" id="ttsBar">
-            <div class="tts-left">
-              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 듣기</button>
-              <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
-            </div>
-            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
-              <button type="button" class="tts-rate-btn" data-rate="0.5">0.5x</button>
-              <button type="button" class="tts-rate-btn" data-rate="0.75">0.75x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1">1x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.25">1.25x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.5">1.5x</button>
-            </div>
+          <div class="tts-play-row">
+            <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 오늘의 말씀 듣기</button>
+            <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
           </div>
 
           <div class="video-wrap" id="weekdayVideoWrap">
@@ -2163,7 +2173,7 @@
           playBtn.classList.remove("playing");
           stopBtn.classList.add("visible");
         } else {
-          playBtn.textContent = "🔊 듣기";
+          playBtn.textContent = "🔊 오늘의 말씀 듣기";
           playBtn.classList.remove("playing");
           stopBtn.classList.remove("visible");
         }
