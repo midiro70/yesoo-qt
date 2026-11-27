@@ -2468,35 +2468,51 @@
         });
       }
 
+      function wrapKakao(text, maxLen = 24) {
+        const words = String(text || "").trim().split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          if (!cur) {
+            cur = w;
+          } else if ((cur + " " + w).length <= maxLen) {
+            cur += " " + w;
+          } else {
+            lines.push(cur);
+            cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.join("\n");
+      }
+
       const groupCopyBtn = document.getElementById("groupCopyBtn");
       if (groupCopyBtn) {
         groupCopyBtn.addEventListener("click", async () => {
           const d = week.days[entry.dayIdx];
           const myNote = (memoMap[selectedDate] || "").trim();
-          const praiseLines = (week.worshipSongs || []).map(s => `- ${s.title}`);
           const txt = [
-            `[예수중앙교회 소그룹 말씀 나눔]`,
+            `[예수중앙교회 말씀 나눔]`,
             `${selectedDate.replace(/-/g, ".")} (${d.label.match(/\(([일월화수목금토])\)/)?.[1] || ""})`,
             ``,
-            `${d.title}`,
+            wrapKakao(d.title, 22),
             ``,
             `■ 오늘의 말씀`,
+            wrapKakao(`"${d.verseText}"`, 24),
             `(${d.verseRef})`,
-            `"${d.verseText}"`,
-            ...(praiseLines.length ? [``, `■ 이번 주 찬양`, ...praiseLines] : []),
             ``,
             `■ 묵상 요약`,
-            d.summary,
+            wrapKakao(d.summary, 24),
             ``,
             `■ 나눔 질문`,
-            ...d.questions.map((q, i) => `${i + 1}. ${q}`),
+            ...d.questions.map((q, i) => wrapKakao(`${i + 1}. ${q}`, 24)),
             ``,
             `■ 오늘의 실천`,
-            d.action,
+            wrapKakao(d.action, 24),
             ``,
             `■ 짧은 기도`,
-            d.prayer,
-            ...(myNote ? [``, `■ 내 묵상 한 줄`, myNote] : []),
+            wrapKakao(d.prayer, 24),
+            ...(myNote ? [``, `■ 내 묵상 한 줄`, wrapKakao(myNote, 24)] : []),
             ``,
             `▶ 말씀 묵상 웹앱`,
             `https://bit.ly/YeSooQT`
