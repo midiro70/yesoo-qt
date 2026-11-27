@@ -12,6 +12,7 @@
       --text: #1f2421;
       --text-sub: #5c635e;
       --accent: #2c5545;
+      --accent-deep: #1f3d31;
       --accent-light: #e6efe9;
       --gold: #a67c37;
       --gold-bg: #fbf6eb;
@@ -474,24 +475,17 @@
 
     .day-header {
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-
-    .day-header-top {
-      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 10px;
+      gap: 8px;
     }
 
-    .day-header-sub {
+    .day-header-left {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      gap: 6px;
     }
 
     .day-pill {
@@ -686,9 +680,9 @@
     }
 
     .tts-rate-btn.active {
-      background: var(--accent);
+      background: var(--accent-deep);
       color: #ffffff;
-      border-color: var(--accent);
+      border-color: var(--accent-deep);
     }
 
     .font-wrap {
@@ -1577,9 +1571,8 @@
     const FONT_KEY = "yesoo_qt_font_size_v1";
     let fontSizeMode = localStorage.getItem(FONT_KEY) || "md";
     const TTS_RATE_KEY = "yesoo_qt_tts_rate_v1";
-    const TTS_VOICE_KEY = "yesoo_qt_tts_voice_v1";
     let ttsRate = Number(localStorage.getItem(TTS_RATE_KEY) || "1");
-    let ttsVoiceGender = localStorage.getItem(TTS_VOICE_KEY) || "female";
+    if (![0.5, 0.75, 1, 1.25, 1.5].includes(ttsRate)) ttsRate = 1;
     let ttsState = "idle"; // idle | playing | paused
     let ttsChunks = [];
     let ttsChunkIdx = 0;
@@ -1602,7 +1595,7 @@
         videoId: "-4UybIgA50Y",
         sermonStartSec: 2761,
         // 이 주일 설교를 한 주간 묵상용 이북(PDF)으로 엮은 파일
-        ebookPdf: "pdfs/2026-11-22.pdf",
+        ebookPdf: "pdfs/2026-11-22.pdf?v=2",
         ebookCover: "pdfs/2026-11-22-cover.png",
         ebookPages: 31,
         sundaySummary: "국가와 가정의 기념일도 의미를 놓치면 앙꼬 없는 찐빵이 됩니다. 고라 일당과 250명의 지휘관이 하나님의 심판으로 사라진 뒤 남은 250개의 향로를 하나님은 이스라엘의 '기념물'로 삼으셨습니다. 부정한 불은 쏟고, 향로를 두드려 번제단을 싸는 철판(십자가의 그림자)을 만들라 하신 말씀을 이번 한 주(월~토) 매일 묵상합니다.",
@@ -1959,13 +1952,10 @@
       const cardEl = document.getElementById("devotionalCard");
       cardEl.className = "card" + (fontSizeMode === "lg" ? " fs-lg" : fontSizeMode === "xl" ? " fs-xl" : "");
       const fontControlsHtml = `
-        <div class="font-wrap">
-          <span class="font-label">글자 크기 조절</span>
-          <div class="font-controls" role="group" aria-label="글자 크기 조절">
-          <button type="button" class="font-btn ${fontSizeMode === "md" ? "active" : ""}" data-fs="md">보통</button>
-          <button type="button" class="font-btn ${fontSizeMode === "lg" ? "active" : ""}" data-fs="lg">크게</button>
-          <button type="button" class="font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">아주크게</button>
-          </div>
+        <div class="font-controls" role="group" aria-label="글자 크기 조절" title="글자 크기 조절">
+          <button type="button" class="font-btn ${fontSizeMode === "md" ? "active" : ""}" data-fs="md">가</button>
+          <button type="button" class="font-btn ${fontSizeMode === "lg" ? "active" : ""}" data-fs="lg">가+</button>
+          <button type="button" class="font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">가++</button>
         </div>
       `;
       const isDone = completedDates.includes(selectedDate);
@@ -1988,28 +1978,24 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <div class="day-header-top">
+            <div class="day-header-left">
               <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
-              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
+              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★" : "☆"}</button>
             </div>
-            <div class="day-header-sub">${fontControlsHtml}</div>
+            ${fontControlsHtml}
           </div>
           <h2 class="day-title">${week.title}</h2>
           <div class="tts-bar" id="ttsBar">
             <div class="tts-left">
-              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 말씀 듣기</button>
+              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 듣기</button>
               <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
-              <div class="tts-rate-wrap" role="group" aria-label="성우 선택" style="margin-left:4px;">
-                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="female">여성</button>
-                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="male">남성</button>
-              </div>
             </div>
-            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도" style="width:100%;justify-content:flex-end;">
-              <button type="button" class="tts-rate-btn" data-rate="0.7">0.7x</button>
-              <button type="button" class="tts-rate-btn" data-rate="0.85">0.85x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1">1.0x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.2">1.2x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.4">1.4x</button>
+            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
+              <button type="button" class="tts-rate-btn" data-rate="0.5">0.5x</button>
+              <button type="button" class="tts-rate-btn" data-rate="0.75">0.75x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1">1x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.25">1.25x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.5">1.5x</button>
             </div>
           </div>
 
@@ -2045,28 +2031,24 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <div class="day-header-top">
+            <div class="day-header-left">
               <span class="day-pill">${item.label}</span>
-              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
+              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★" : "☆"}</button>
             </div>
-            <div class="day-header-sub">${fontControlsHtml}</div>
+            ${fontControlsHtml}
           </div>
           <h2 class="day-title">${item.title}</h2>
           <div class="tts-bar" id="ttsBar">
             <div class="tts-left">
-              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 말씀 듣기</button>
+              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 듣기</button>
               <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
-              <div class="tts-rate-wrap" role="group" aria-label="성우 선택" style="margin-left:4px;">
-                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="female">여성</button>
-                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="male">남성</button>
-              </div>
             </div>
-            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도" style="width:100%;justify-content:flex-end;">
-              <button type="button" class="tts-rate-btn" data-rate="0.7">0.7x</button>
-              <button type="button" class="tts-rate-btn" data-rate="0.85">0.85x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1">1.0x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.2">1.2x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.4">1.4x</button>
+            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
+              <button type="button" class="tts-rate-btn" data-rate="0.5">0.5x</button>
+              <button type="button" class="tts-rate-btn" data-rate="0.75">0.75x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1">1x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.25">1.25x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.5">1.5x</button>
             </div>
           </div>
 
@@ -2170,20 +2152,30 @@
           playBtn.classList.add("playing");
           stopBtn.classList.add("visible");
         } else if (ttsState === "paused") {
-          playBtn.textContent = "▶ 이어 듣기";
+          playBtn.textContent = "▶ 이어듣기";
           playBtn.classList.remove("playing");
           stopBtn.classList.add("visible");
         } else {
-          playBtn.textContent = "🔊 말씀 듣기";
+          playBtn.textContent = "🔊 듣기";
           playBtn.classList.remove("playing");
           stopBtn.classList.remove("visible");
         }
         document.querySelectorAll(".tts-rate-btn[data-rate]").forEach(b => {
           b.classList.toggle("active", Number(b.dataset.rate) === ttsRate);
         });
-        document.querySelectorAll(".tts-voice-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.voice === ttsVoiceGender);
-        });
+      }
+
+      function formatBibleForTts(text) {
+        return text
+          .replace(/(시편)\s*(\d+)\s*:\s*(\d+)(?:\s*[-~]\s*(\d+))?/g, (_, b, ch, v1, v2) =>
+            v2 ? `${b} ${ch}편 ${v1}절부터 ${v2}절` : `${b} ${ch}편 ${v1}절`
+          )
+          .replace(/([가-힣]+)\s*(\d+)\s*:\s*(\d+)(?:\s*[-~]\s*(\d+))?/g, (_, b, ch, v1, v2) =>
+            v2 ? `${b} ${ch}장 ${v1}절부터 ${v2}절` : `${b} ${ch}장 ${v1}절`
+          )
+          .replace(/(\d+)\s*:\s*(\d+)(?:\s*[-~]\s*(\d+))?/g, (_, ch, v1, v2) =>
+            v2 ? `${ch}장 ${v1}절부터 ${v2}절` : `${ch}장 ${v1}절`
+          );
       }
 
       function buildTtsChunks() {
@@ -2207,21 +2199,8 @@
             `짧은 기도. ${d.prayer}`
           ].join(" ");
         }
+        raw = formatBibleForTts(raw);
         return raw.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-      }
-
-      function pickKoVoice() {
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
-        if (!koVoices.length) return { voice: null, pitch: ttsVoiceGender === "male" ? 0.78 : 1.05 };
-        if (ttsVoiceGender === "male") {
-          const maleMatch = koVoices.find(v => /male|man|남|minsu|inhyeok|koc|kod|jinho|hyun|jun/i.test(v.name));
-          if (maleMatch) return { voice: maleMatch, pitch: 0.96 };
-          if (koVoices.length > 1) return { voice: koVoices[1], pitch: 0.82 };
-          return { voice: koVoices[0], pitch: 0.76 };
-        }
-        const femaleMatch = koVoices.find(v => /female|woman|여|yuna|sora|jiyoung|sunhi|heami|ko-kr-x-ism/i.test(v.name));
-        return { voice: femaleMatch || koVoices[0], pitch: 1.04 };
       }
 
       function speakFromChunk(idx) {
@@ -2243,9 +2222,9 @@
         const utter = new SpeechSynthesisUtterance(ttsChunks[idx]);
         utter.lang = "ko-KR";
         utter.rate = ttsRate;
-        const picked = pickKoVoice();
-        if (picked.voice) utter.voice = picked.voice;
-        utter.pitch = picked.pitch;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
+        if (koVoice) utter.voice = koVoice;
         utter.onend = () => {
           if (token !== ttsToken) return;
           speakFromChunk(idx + 1);
@@ -2287,17 +2266,6 @@
         btn.addEventListener("click", () => {
           ttsRate = Number(btn.dataset.rate);
           try { localStorage.setItem(TTS_RATE_KEY, String(ttsRate)); } catch {}
-          if (ttsState === "playing") {
-            speakFromChunk(ttsChunkIdx);
-          } else {
-            updateTtsUi();
-          }
-        });
-      });
-      document.querySelectorAll(".tts-voice-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          ttsVoiceGender = btn.dataset.voice;
-          try { localStorage.setItem(TTS_VOICE_KEY, ttsVoiceGender); } catch {}
           if (ttsState === "playing") {
             speakFromChunk(ttsChunkIdx);
           } else {
