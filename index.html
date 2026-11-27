@@ -767,6 +767,46 @@
       flex-shrink: 0;
     }
 
+    .inline-yt-wrap {
+      display: none;
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #111;
+      border: 1px solid var(--border);
+    }
+
+    .inline-yt-wrap.open {
+      display: block;
+    }
+
+    .inline-yt-frame {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+    }
+
+    .inline-yt-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .inline-yt-fallback {
+      display: flex;
+      justify-content: flex-end;
+      padding: 6px 10px;
+      background: #1a1a1a;
+    }
+
+    .inline-yt-fallback a {
+      color: #e2e8f0;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
     .yt-time {
       font-size: 12.5px;
       color: var(--text-sub);
@@ -1398,13 +1438,19 @@
             <div class="section-label">📖 설교 묵상</div>
             <div class="section-body">${item.summary}</div>
             <div class="quote-highlight">${item.quote}</div>
-            <a class="yt-btn" href="${ytUrl}">
+            <button type="button" class="yt-btn" id="inlineYtBtn" style="width:100%; border:none; cursor:pointer; font-family:inherit;">
               <span class="yt-left">
                 <span class="yt-dot">▶</span>
                 <span>설교 구간 듣기</span>
               </span>
               <span class="yt-time">${item.timestampLabel}</span>
-            </a>
+            </button>
+            <div class="inline-yt-wrap" id="inlineYtWrap">
+              <div class="inline-yt-frame" id="inlineYtFrame"></div>
+              <div class="inline-yt-fallback">
+                <a href="${ytUrl}" target="_blank" rel="noopener">유튜브 앱에서 크게 보기 ↗</a>
+              </div>
+            </div>
           </div>
 
           <div class="section">
@@ -1422,6 +1468,22 @@
             <div class="prayer-box">${item.prayer}</div>
           </div>
         `;
+      }
+
+      const inlineYtBtn = document.getElementById("inlineYtBtn");
+      if (inlineYtBtn) {
+        inlineYtBtn.addEventListener("click", () => {
+          const wrap = document.getElementById("inlineYtWrap");
+          const frame = document.getElementById("inlineYtFrame");
+          const isOpen = wrap.classList.contains("open");
+          if (isOpen) {
+            wrap.classList.remove("open");
+            frame.innerHTML = "";
+          } else {
+            wrap.classList.add("open");
+            frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${week.videoId}?start=${item.timestampSec}&autoplay=1&rel=0" title="설교 구간 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          }
+        });
       }
 
       cardEl.querySelectorAll(".font-btn").forEach(btn => {
