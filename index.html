@@ -2468,22 +2468,11 @@
         });
       }
 
-      function wrapKakao(text, maxLen = 24) {
-        const words = String(text || "").trim().split(/\s+/);
-        const lines = [];
-        let cur = "";
-        for (const w of words) {
-          if (!cur) {
-            cur = w;
-          } else if ((cur + " " + w).length <= maxLen) {
-            cur += " " + w;
-          } else {
-            lines.push(cur);
-            cur = w;
-          }
-        }
-        if (cur) lines.push(cur);
-        return lines.join("\n");
+      function wrapKakao(text) {
+        return String(text || "")
+          .trim()
+          .replace(/([.!?])\s+/g, "$1\n")
+          .replace(/,\s+(?=[가-힣]{4,})/g, ",\n");
       }
 
       const groupCopyBtn = document.getElementById("groupCopyBtn");
@@ -2495,24 +2484,24 @@
             `[예수중앙교회 말씀 나눔]`,
             `${selectedDate.replace(/-/g, ".")} (${d.label.match(/\(([일월화수목금토])\)/)?.[1] || ""})`,
             ``,
-            wrapKakao(d.title, 22),
+            String(d.title || "").trim(),
             ``,
             `■ 오늘의 말씀`,
-            wrapKakao(`"${d.verseText}"`, 24),
+            wrapKakao(`"${d.verseText}"`),
             `(${d.verseRef})`,
             ``,
             `■ 묵상 요약`,
-            wrapKakao(d.summary, 24),
+            wrapKakao(d.summary),
             ``,
             `■ 나눔 질문`,
-            ...d.questions.map((q, i) => wrapKakao(`${i + 1}. ${q}`, 24)),
+            ...d.questions.map((q, i) => `${i + 1}. ${q}`),
             ``,
             `■ 오늘의 실천`,
-            wrapKakao(d.action, 24),
+            wrapKakao(d.action),
             ``,
             `■ 짧은 기도`,
-            wrapKakao(d.prayer, 24),
-            ...(myNote ? [``, `■ 내 묵상 한 줄`, wrapKakao(myNote, 24)] : []),
+            wrapKakao(d.prayer),
+            ...(myNote ? [``, `■ 내 묵상 한 줄`, wrapKakao(myNote)] : []),
             ``,
             `▶ 말씀 묵상 웹앱`,
             `https://bit.ly/YeSooQT`
