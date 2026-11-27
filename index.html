@@ -2268,6 +2268,8 @@
 
       function formatBibleForTts(text) {
         return text
+          .replace(/(\d{1,2})\/(\d{1,2})\s*\(([일월화수목금토])\)/g, '$1월 $2일 $3요일')
+          .replace(/(\d{1,2})\/(\d{1,2})/g, '$1월 $2일')
           .replace(/(시편)\s*(\d+)\s*:\s*(\d+)(?:\s*[-~]\s*(\d+))?/g, (_, b, ch, v1, v2) =>
             v2 ? `${b} ${ch}편 ${v1}절부터 ${v2}절` : `${b} ${ch}편 ${v1}절`
           )
