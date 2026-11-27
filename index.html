@@ -838,6 +838,124 @@
       font-size: 19px;
     }
 
+    /* 2026 표어 */
+    .slogan-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: -3px 0 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: -0.1px;
+    }
+
+    .slogan-line .dot {
+      flex: 0 0 auto;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #d9b26f;
+    }
+
+    .slogan-line b {
+      font-weight: 700;
+      color: #f0d9a8;
+    }
+
+    /* 주일 설교 말씀 이북 (PDF) */
+    .ebook-card {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      background: #f8f9f7;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .ebook-cover {
+      flex: 0 0 auto;
+      display: block;
+      width: 76px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid #e2d9c6;
+      box-shadow: 0 4px 12px rgba(31, 36, 33, 0.14);
+      background: #fbf7ee;
+    }
+
+    .ebook-cover img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .ebook-info {
+      min-width: 0;
+    }
+
+    .ebook-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--gold);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .ebook-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .ebook-meta {
+      margin-top: 5px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-sub);
+    }
+
+    .ebook-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ebook-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .ebook-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .card.fs-lg .ebook-title { font-size: 17.5px; }
+    .card.fs-xl .ebook-title { font-size: 19px; }
+
     /* YouTube Link Button */
     .yt-btn {
       display: flex;
@@ -1156,6 +1274,7 @@
         </div>
         <button type="button" class="cal-toggle-btn" id="calToggleBtn">📅 월간 캘린더</button>
       </div>
+      <div class="slogan-line"><span class="dot"></span><span>2026 표어 · 오직 성령으로 충만함을 얻으라 <b>(엡 5:18)</b></span></div>
       <h1 class="sermon-title" id="headerTitle">"기념물이 되게 하신 향로"</h1>
       <div class="sermon-meta" id="headerMeta"></div>
       <div class="progress-wrap">
@@ -1206,11 +1325,11 @@
       <div class="modal-img-wrap">
         <img id="sharePreviewImg" alt="묵상 인포그래픽 미리보기" />
       </div>
-      <div class="share-guide-note">카톡은 이미지와 링크가 한 번에 안 붙으므로, 아래에서 <b>이미지 저장(공유)</b> 후 복사된 <b>유튜브 링크</b>를 카톡에 붙여넣어 주세요.</div>
+      <div class="share-guide-note">카톡은 이미지와 링크가 한 번에 안 붙으므로, 아래에서 <b>이미지 저장(공유)</b> 후 복사된 <b>묵상·설교 링크</b>를 카톡에 붙여넣어 주세요.</div>
       <a class="modal-link-box" id="shareLinkBox" href="#"></a>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="downloadImgBtn">이미지 저장</button>
-        <button type="button" class="btn btn-secondary" id="copyYtLinkBtn">유튜브 링크 복사</button>
+        <button type="button" class="btn btn-secondary" id="copyYtLinkBtn">링크 복사</button>
       </div>
     </div>
   </div>
@@ -1255,6 +1374,10 @@
         preacher: "서경원 목사",
         videoId: "-4UybIgA50Y",
         sermonStartSec: 2761,
+        // 이 주일 설교를 한 주간 묵상용 이북(PDF)으로 엮은 파일
+        ebookPdf: "pdfs/2026-11-22.pdf",
+        ebookCover: "pdfs/2026-11-22-cover.png",
+        ebookPages: 24,
         sundaySummary: "국가와 가정의 기념일도 의미를 놓치면 앙꼬 없는 찐빵이 됩니다. 고라 일당과 250명의 지휘관이 하나님의 심판으로 사라진 뒤 남은 250개의 향로를 하나님은 이스라엘의 '기념물'로 삼으셨습니다. 부정한 불은 쏟고, 향로를 두드려 번제단을 싸는 철판(십자가의 그림자)을 만들라 하신 말씀을 이번 한 주(월~토) 매일 묵상합니다.",
         sundayOutline: [
           "1. 부정한 불을 쏟으라 (민 16:37) — 자기 열심과 탐욕의 불, 식은 불을 버리고 성령의 불로 채우라",
@@ -1526,6 +1649,34 @@
       `;
     }
 
+    function buildEbookSection(week) {
+      if (!week.ebookPdf) return "";
+      const cover = week.ebookCover || week.ebookPdf.replace(/\.pdf$/, "-cover.png");
+      const dateLabel = week.sundayDate.replace(/-/g, ".");
+      const fileName = `예수중앙교회_주일설교_이북_${week.sundayDate.replace(/-/g, "")}.pdf`;
+      const pages = week.ebookPages ? ` · ${week.ebookPages}쪽` : "";
+      return `
+        <div class="section">
+          <div class="section-label">📖 주일 설교 말씀 이북 (PDF)</div>
+          <div class="worship-sub">${dateLabel} 주일 2부 예배 · 「${week.title}」 묵상 소책자</div>
+          <div class="ebook-card">
+            <a class="ebook-cover" href="${week.ebookPdf}" target="_blank" rel="noopener" aria-label="이북 표지 크게 보기">
+              <img src="${cover}" alt="${week.title} 이북 표지" loading="lazy" />
+            </a>
+            <div class="ebook-info">
+              <span class="ebook-badge">이북</span>
+              <div class="ebook-title">${week.title}</div>
+              <div class="ebook-meta">${week.scripture} · ${week.preacher}<br/>묵상 소책자${pages}</div>
+            </div>
+          </div>
+          <div class="ebook-actions">
+            <a class="ebook-btn primary" href="${week.ebookPdf}" target="_blank" rel="noopener">바로 보기</a>
+            <a class="ebook-btn" href="${week.ebookPdf}" download="${fileName}">PDF 다운로드</a>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const entry = DATE_MAP[selectedDate] || { weekIdx: 0, type: "day", dayIdx: 0 };
       const week = WEEKS[entry.weekIdx];
@@ -1689,6 +1840,7 @@
           </div>
 
           ${buildWorshipSection(week)}
+          ${buildEbookSection(week)}
         `;
       }
 
@@ -1853,7 +2005,7 @@
           ];
 
       // Measure height dynamically with large readable fonts + web-app style header & footer
-      let totalH = 310;
+      let totalH = 358;
       tctx.font = `700 64px ${fontBase}`;
       const titleLines = wrapKoreanText(tctx, mainTitle, TEXT_W);
       totalH += titleLines.length * 84 + 44;
@@ -1877,8 +2029,9 @@
       ctx.fillRect(0, 0, W, totalH);
 
       // Header Banner (matching web app header)
+      const headerH = 302;
       ctx.fillStyle = isSun ? "#9e3f31" : "#2c5545";
-      ctx.fillRect(0, 0, W, 255);
+      ctx.fillRect(0, 0, W, headerH);
 
       // White Church Brand Pill with Logo
       ctx.fillStyle = "#ffffff";
@@ -1900,15 +2053,24 @@
       const dayBadge = isSun ? `주일 설교 · ${week.sundayDate}` : item.label;
       ctx.fillText(dayBadge, W - PAD - 294, 75);
 
+      // 2026 표어 (교회명 바로 아래)
+      ctx.fillStyle = "#d9b26f";
+      ctx.beginPath();
+      ctx.arc(PAD + 5, 124, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f0d9a8";
+      ctx.font = `700 22px ${fontBase}`;
+      ctx.fillText("2026 표어 · 오직 성령으로 충만함을 얻으라 (엡 5:18)", PAD + 22, 132);
+
       ctx.fillStyle = "rgba(255,255,255,0.92)";
       ctx.font = `600 30px ${fontBase}`;
-      ctx.fillText(subMeta, PAD, 148);
+      ctx.fillText(subMeta, PAD, 196);
 
       ctx.fillStyle = "#d9b26f";
-      ctx.fillRect(PAD, 176, 90, 6);
+      ctx.fillRect(PAD, 224, 90, 6);
 
       // Main White Card
-      const cardY = 212;
+      const cardY = 250;
       const cardH = totalH - cardY - 246;
       ctx.fillStyle = "#ffffff";
       drawRoundRect(ctx, PAD, cardY, INNER_W, cardH, 24);
@@ -1976,6 +2138,13 @@
       return canvas;
     }
 
+    // 공유·복사용 문구 (웹앱 주소 + 설교 영상 링크)
+    const SHARE_APP_URL = "https://bit.ly/YeSooQT";
+
+    function buildShareText(ytUrl) {
+      return `📖 오늘의 말씀 묵상 보기: ${SHARE_APP_URL}\n▶ 설교 말씀 듣기: ${ytUrl}`;
+    }
+
     let lastGeneratedDataUrl = "";
     let lastGeneratedFileName = "예수중앙교회_묵상카드.png";
     let lastShareLink = "";
@@ -2012,8 +2181,8 @@
 
     document.getElementById("copyYtLinkBtn").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(lastShareLink);
-        showToast("유튜브 설교 링크를 복사했어요!");
+        await navigator.clipboard.writeText(buildShareText(lastShareLink));
+        showToast("묵상 링크와 설교 링크를 함께 복사했어요!");
       } catch {
         showToast("링크 복사에 실패했습니다.");
       }
@@ -2030,18 +2199,20 @@
       const canvas = buildInfographicCanvas(entry, week);
       const dataUrl = canvas.toDataURL("image/png");
 
+      const shareText = buildShareText(ytUrl);
+
       try {
-        await navigator.clipboard.writeText(ytUrl);
+        await navigator.clipboard.writeText(shareText);
       } catch {}
 
       try {
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         const file = new File([blob], fileName, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          showToast("유튜브 링크가 복사되었어요! 이미지 전송 후 붙여넣으세요.");
+          showToast("묵상·설교 링크가 복사되었어요! 이미지 전송 후 붙여넣으세요.");
           await navigator.share({
             title: `예수중앙교회 묵상 (${selectedDate})`,
-            text: `설교 해당 구간 바로 듣기: ${ytUrl}`,
+            text: shareText,
             files: [file]
           });
           return;
