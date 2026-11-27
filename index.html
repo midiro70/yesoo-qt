@@ -474,9 +474,24 @@
 
     .day-header {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: stretch;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .day-header-top {
+      display: flex;
       align-items: center;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-header-sub {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
     }
 
     .day-pill {
@@ -1010,17 +1025,22 @@
 
     /* 2026 표어 */
     .slogan-line {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      width: 100%;
+      box-sizing: border-box;
       gap: 7px;
-      margin: -4px 0 11px;
-      padding: 4px 11px 4px 9px;
+      margin: 2px 0 12px;
+      padding: 6px 12px;
       border: 1px solid rgba(217, 178, 111, 0.42);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
-      font-size: 11px;
-      line-height: 1.35;
-      letter-spacing: -0.1px;
+      font-size: clamp(10px, 2.85vw, 12px);
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      text-align: center;
       color: #f2e8d3;
     }
 
@@ -1557,8 +1577,12 @@
     const FONT_KEY = "yesoo_qt_font_size_v1";
     let fontSizeMode = localStorage.getItem(FONT_KEY) || "md";
     const TTS_RATE_KEY = "yesoo_qt_tts_rate_v1";
-    let ttsRate = Number(localStorage.getItem(TTS_RATE_KEY) || "1.0");
+    const TTS_VOICE_KEY = "yesoo_qt_tts_voice_v1";
+    let ttsRate = Number(localStorage.getItem(TTS_RATE_KEY) || "1");
+    let ttsVoiceGender = localStorage.getItem(TTS_VOICE_KEY) || "female";
     let ttsState = "idle"; // idle | playing | paused
+    let ttsChunks = [];
+    let ttsChunkIdx = 0;
     let ttsToken = 0; // 이전 낭독의 onend/onerror가 새 낭독 상태를 덮어쓰지 않게 하는 토큰
     const STAR_KEY = "yesoo_qt_starred_dates_v1";
     const MEMO_KEY = "yesoo_qt_memos_v1";
@@ -1964,22 +1988,28 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div class="day-header-top">
               <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
               <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
             </div>
-            ${fontControlsHtml}
+            <div class="day-header-sub">${fontControlsHtml}</div>
           </div>
           <h2 class="day-title">${week.title}</h2>
           <div class="tts-bar" id="ttsBar">
             <div class="tts-left">
               <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 말씀 듣기</button>
               <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
+              <div class="tts-rate-wrap" role="group" aria-label="성우 선택" style="margin-left:4px;">
+                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="female">여성</button>
+                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="male">남성</button>
+              </div>
             </div>
-            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
-              <button type="button" class="tts-rate-btn" data-rate="0.9">0.9x</button>
+            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도" style="width:100%;justify-content:flex-end;">
+              <button type="button" class="tts-rate-btn" data-rate="0.7">0.7x</button>
+              <button type="button" class="tts-rate-btn" data-rate="0.85">0.85x</button>
               <button type="button" class="tts-rate-btn" data-rate="1">1.0x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.15">1.15x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.2">1.2x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.4">1.4x</button>
             </div>
           </div>
 
@@ -2015,22 +2045,28 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div class="day-header-top">
               <span class="day-pill">${item.label}</span>
               <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
             </div>
-            ${fontControlsHtml}
+            <div class="day-header-sub">${fontControlsHtml}</div>
           </div>
           <h2 class="day-title">${item.title}</h2>
           <div class="tts-bar" id="ttsBar">
             <div class="tts-left">
               <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 말씀 듣기</button>
               <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
+              <div class="tts-rate-wrap" role="group" aria-label="성우 선택" style="margin-left:4px;">
+                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="female">여성</button>
+                <button type="button" class="tts-rate-btn tts-voice-btn" data-voice="male">남성</button>
+              </div>
             </div>
-            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
-              <button type="button" class="tts-rate-btn" data-rate="0.9">0.9x</button>
+            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도" style="width:100%;justify-content:flex-end;">
+              <button type="button" class="tts-rate-btn" data-rate="0.7">0.7x</button>
+              <button type="button" class="tts-rate-btn" data-rate="0.85">0.85x</button>
               <button type="button" class="tts-rate-btn" data-rate="1">1.0x</button>
-              <button type="button" class="tts-rate-btn" data-rate="1.15">1.15x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.2">1.2x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.4">1.4x</button>
             </div>
           </div>
 
@@ -2112,6 +2148,16 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         } catch {}
         ttsState = "idle";
+        ttsChunkIdx = 0;
+        updateTtsUi();
+      }
+
+      function pauseSpeech() {
+        ttsToken += 1;
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } catch {}
+        ttsState = "paused";
         updateTtsUi();
       }
 
@@ -2132,54 +2178,90 @@
           playBtn.classList.remove("playing");
           stopBtn.classList.remove("visible");
         }
-        document.querySelectorAll(".tts-rate-btn").forEach(b => {
+        document.querySelectorAll(".tts-rate-btn[data-rate]").forEach(b => {
           b.classList.toggle("active", Number(b.dataset.rate) === ttsRate);
+        });
+        document.querySelectorAll(".tts-voice-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.voice === ttsVoiceGender);
         });
       }
 
-      function buildTtsText() {
+      function buildTtsChunks() {
+        let raw = "";
         if (entry.type === "sunday") {
-          return [
+          raw = [
             `예수중앙교회 주일 설교. ${week.title}.`,
             `본문, ${week.scripture}. ${week.preacher}.`,
             week.sundaySummary,
             `한 주간 묵상 흐름. ${week.sundayOutline.join(". ")}.`
           ].join(" ");
+        } else {
+          const d = week.days[entry.dayIdx];
+          raw = [
+            `${d.label}. ${d.title}.`,
+            `오늘의 말씀, ${d.verseRef}. ${d.verseText}.`,
+            `설교 묵상. ${d.summary}`,
+            d.quote,
+            `오늘의 묵상 질문. ${d.questions.join(" ")}`,
+            `오늘의 실천. ${d.action}`,
+            `짧은 기도. ${d.prayer}`
+          ].join(" ");
         }
-        const d = week.days[entry.dayIdx];
-        return [
-          `${d.label}. ${d.title}.`,
-          `오늘의 말씀, ${d.verseRef}. ${d.verseText}.`,
-          `설교 묵상. ${d.summary}`,
-          d.quote,
-          `오늘의 묵상 질문. ${d.questions.join(" ")}`,
-          `오늘의 실천. ${d.action}`,
-          `짧은 기도. ${d.prayer}`
-        ].join(" ");
+        return raw.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
       }
 
-      function startSpeech() {
+      function pickKoVoice() {
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
+        if (!koVoices.length) return { voice: null, pitch: ttsVoiceGender === "male" ? 0.78 : 1.05 };
+        if (ttsVoiceGender === "male") {
+          const maleMatch = koVoices.find(v => /male|man|남|minsu|inhyeok|koc|kod|jinho|hyun|jun/i.test(v.name));
+          if (maleMatch) return { voice: maleMatch, pitch: 0.96 };
+          if (koVoices.length > 1) return { voice: koVoices[1], pitch: 0.82 };
+          return { voice: koVoices[0], pitch: 0.76 };
+        }
+        const femaleMatch = koVoices.find(v => /female|woman|여|yuna|sora|jiyoung|sunhi|heami|ko-kr-x-ism/i.test(v.name));
+        return { voice: femaleMatch || koVoices[0], pitch: 1.04 };
+      }
+
+      function speakFromChunk(idx) {
         if (!("speechSynthesis" in window)) {
           showToast("이 브라우저에서는 음성 읽기를 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.");
           return;
         }
+        if (!ttsChunks.length) ttsChunks = buildTtsChunks();
+        if (idx >= ttsChunks.length) {
+          ttsState = "idle";
+          ttsChunkIdx = 0;
+          updateTtsUi();
+          return;
+        }
+        ttsChunkIdx = idx;
         ttsToken += 1;
         const token = ttsToken;
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(buildTtsText());
+        const utter = new SpeechSynthesisUtterance(ttsChunks[idx]);
         utter.lang = "ko-KR";
         utter.rate = ttsRate;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
-        if (koVoice) utter.voice = koVoice;
-        utter.onend = () => { if (token !== ttsToken) return; ttsState = "idle"; updateTtsUi(); };
-        utter.onerror = () => { if (token !== ttsToken) return; ttsState = "idle"; updateTtsUi(); };
+        const picked = pickKoVoice();
+        if (picked.voice) utter.voice = picked.voice;
+        utter.pitch = picked.pitch;
+        utter.onend = () => {
+          if (token !== ttsToken) return;
+          speakFromChunk(idx + 1);
+        };
+        utter.onerror = () => {
+          if (token !== ttsToken) return;
+          ttsState = "idle";
+          updateTtsUi();
+        };
         ttsState = "playing";
         updateTtsUi();
         window.speechSynthesis.speak(utter);
       }
 
       stopSpeech();
+      ttsChunks = buildTtsChunks();
       const ttsPlayBtn = document.getElementById("ttsPlayBtn");
       const ttsStopBtn = document.getElementById("ttsStopBtn");
       if (ttsPlayBtn) {
@@ -2189,27 +2271,35 @@
             return;
           }
           if (ttsState === "playing") {
-            window.speechSynthesis.pause();
-            ttsState = "paused";
-            updateTtsUi();
+            pauseSpeech();
           } else if (ttsState === "paused") {
-            window.speechSynthesis.resume();
-            ttsState = "playing";
-            updateTtsUi();
+            speakFromChunk(ttsChunkIdx);
           } else {
-            startSpeech();
+            ttsChunks = buildTtsChunks();
+            speakFromChunk(0);
           }
         });
       }
       if (ttsStopBtn) {
         ttsStopBtn.addEventListener("click", stopSpeech);
       }
-      document.querySelectorAll(".tts-rate-btn").forEach(btn => {
+      document.querySelectorAll(".tts-rate-btn[data-rate]").forEach(btn => {
         btn.addEventListener("click", () => {
           ttsRate = Number(btn.dataset.rate);
           try { localStorage.setItem(TTS_RATE_KEY, String(ttsRate)); } catch {}
-          if (ttsState === "playing" || ttsState === "paused") {
-            startSpeech();
+          if (ttsState === "playing") {
+            speakFromChunk(ttsChunkIdx);
+          } else {
+            updateTtsUi();
+          }
+        });
+      });
+      document.querySelectorAll(".tts-voice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ttsVoiceGender = btn.dataset.voice;
+          try { localStorage.setItem(TTS_VOICE_KEY, ttsVoiceGender); } catch {}
+          if (ttsState === "playing") {
+            speakFromChunk(ttsChunkIdx);
           } else {
             updateTtsUi();
           }
