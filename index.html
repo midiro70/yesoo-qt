@@ -585,21 +585,22 @@
     }
 
     .group-copy-btn {
-      margin-top: 10px;
+      margin: 4px 0 18px;
       width: 100%;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      border: 1.5px solid var(--accent);
+      background: linear-gradient(135deg, #f2f7f4 0%, #e7f0ea 100%);
       color: var(--accent-deep);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13.5px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
+      box-shadow: 0 2px 8px rgba(44, 85, 69, 0.08);
     }
 
     .group-copy-btn:active {
@@ -2132,7 +2133,7 @@
           <div class="section">
             <div class="section-label">🧭 한 주간 묵상 흐름</div>
             <ul class="question-list">${outlineHtml}</ul>
-            <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (주일 요약·전체 흐름)</button>
+
             <a class="yt-btn" href="${watchUrl}">
               <span class="yt-left">
                 <span class="yt-dot">▶</span>
@@ -2183,7 +2184,6 @@
               </div>
               <textarea class="memo-input" id="memoInput" placeholder="오늘 마음에 와닿은 말씀이나 결단을 짧게 적어 두세요..."></textarea>
             </div>
-            <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (본문·요약·질문)</button>
           </div>
 
           <div class="section">
@@ -2195,6 +2195,10 @@
             <div class="section-label">🙏 짧은 기도</div>
             <div class="prayer-box">${item.prayer}</div>
           </div>
+
+          <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (본문·질문·기도까지)</button>
+
+          <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (주일 요약·전체 흐름)</button>
 
           ${buildWorshipSection(week)}
           ${buildEbookSection(week)}
@@ -2416,7 +2420,10 @@
           if (entry.type === "sunday") {
             txt = [
               `[예수중앙교회 소그룹 말씀 나눔]`,
-              `${week.title} (${week.scripture}) · ${week.sundayDate}`,
+              `${week.sundayDate} (주일)`,
+              ``,
+              `${week.title}`,
+              `(${week.scripture})`,
               ``,
               `■ 설교 요약`,
               week.sundaySummary,
@@ -2424,24 +2431,37 @@
               `■ 한 주간 묵상 흐름`,
               ...week.sundayOutline.map((o, i) => `${i + 1}. ${o}`),
               ``,
-              `▶ 말씀 묵상 웹앱: https://bit.ly/YeSooQT`
+              `▶ 말씀 묵상 웹앱`,
+              `https://bit.ly/YeSooQT`
             ].join("\n");
           } else {
             const d = week.days[entry.dayIdx];
             const myNote = (memoMap[selectedDate] || "").trim();
             txt = [
-              `[예수중앙교회 소그룹 말씀 나눔 · ${d.label}]`,
+              `[예수중앙교회 소그룹 말씀 나눔]`,
+              `${selectedDate.replace(/-/g, ".")} (${d.label.match(/\(([일월화수목금토])\)/)?.[1] || ""})`,
+              ``,
               `${d.title}`,
-              `(${d.verseRef}) "${d.verseText}"`,
+              ``,
+              `■ 오늘의 말씀`,
+              `(${d.verseRef})`,
+              `"${d.verseText}"`,
               ``,
               `■ 묵상 요약`,
               d.summary,
               ``,
               `■ 나눔 질문`,
               ...d.questions.map((q, i) => `${i + 1}. ${q}`),
-              ...(myNote ? [``, `■ 내 묵상 나눔`, myNote] : []),
               ``,
-              `▶ 말씀 묵상 웹앱: https://bit.ly/YeSooQT`
+              `■ 오늘의 실천`,
+              d.action,
+              ``,
+              `■ 짧은 기도`,
+              d.prayer,
+              ...(myNote ? [``, `■ 내 묵상 한 줄`, myNote] : []),
+              ``,
+              `▶ 말씀 묵상 웹앱`,
+              `https://bit.ly/YeSooQT`
             ].join("\n");
           }
           try {
