@@ -2469,11 +2469,6 @@
           fontPopover.classList.toggle("open");
         });
       }
-      document.addEventListener("click", () => {
-        if (ratePopover) ratePopover.classList.remove("open");
-        if (fontPopover) fontPopover.classList.remove("open");
-      }, { once: true });
-
       cardEl.querySelectorAll(".font-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           fontSizeMode = btn.dataset.fs;
@@ -2492,6 +2487,11 @@
         completeBtn.textContent = entry.type === "sunday" ? "주일 말씀 완료 체크" : "오늘 묵상 완료 체크";
       }
     }
+
+    // 팝오버(속도·글자 크기)는 바깥을 누르면 닫힌다 — 렌더링과 무관하게 항상 동작하도록 한 번만 등록
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".mini-popover.open").forEach(el => el.classList.remove("open"));
+    });
 
     document.getElementById("calToggleBtn").addEventListener("click", openCalendarModal);
 
