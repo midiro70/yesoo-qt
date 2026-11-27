@@ -242,19 +242,14 @@
       transition: width 0.28s ease;
     }
 
-    /* Monthly Calendar */
-    .calendar-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-      display: none;
+    /* Monthly Calendar (modal) */
+    .cal-modal-box {
+      max-width: 400px;
+      gap: 10px;
     }
 
-    .calendar-card.open {
-      display: block;
+    .cal-modal-box .cal-header {
+      margin-bottom: 4px;
     }
 
     .cal-header {
@@ -729,6 +724,120 @@
       line-height: 1.7;
     }
 
+    /* 이번 주 예배 찬양 · 찬송가 */
+    .worship-part {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 2px 0 0;
+    }
+
+    .worship-part:first-child {
+      margin-top: 0;
+    }
+
+    .worship-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin: -2px 0 8px;
+    }
+
+    .worship-hymn-no {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .worship-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .worship-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      background: #f8f9f7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .worship-item.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .worship-badge {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+    }
+
+    .worship-badge.praise {
+      background: #2c5545;
+    }
+
+    .worship-badge.hymn {
+      background: #a67c37;
+    }
+
+    .worship-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .worship-time {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 7px;
+    }
+
+    .worship-item.active .worship-time {
+      color: var(--accent-deep);
+      border-color: #c9ddd3;
+    }
+
+    .worship-player {
+      display: none;
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #111;
+    }
+
+    .worship-player.open {
+      display: block;
+    }
+
+    .card.fs-lg .worship-title {
+      font-size: 17.5px;
+    }
+
+    .card.fs-xl .worship-title {
+      font-size: 19px;
+    }
+
     /* YouTube Link Button */
     .yt-btn {
       display: flex;
@@ -1060,25 +1169,6 @@
       </div>
     </header>
 
-    <section class="calendar-card open" id="calendarCard" aria-label="월간 묵상 캘린더">
-      <div class="cal-header">
-        <div class="cal-month" id="calMonthLabel"></div>
-        <div class="cal-nav">
-          <button type="button" id="calPrevBtn" aria-label="이전 달">‹</button>
-          <button type="button" id="calNextBtn" aria-label="다음 달">›</button>
-        </div>
-      </div>
-      <div class="cal-weekdays">
-        <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-legend">
-        <span class="legend-item"><span class="legend-dot" style="background: var(--sunday);"></span>주일 설교</span>
-        <span class="legend-item"><span class="legend-dot" style="background: var(--gold);"></span>매일 묵상</span>
-        <span class="legend-item"><span class="legend-dot" style="background: #2f855a;"></span>완료</span>
-      </div>
-    </section>
-
     <nav class="day-tabs" id="dayTabs" aria-label="주간 날짜 선택"></nav>
 
     <main class="card" id="devotionalCard"></main>
@@ -1125,6 +1215,31 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="calModal" role="dialog" aria-modal="true" aria-label="월간 묵상 캘린더">
+    <div class="modal-box cal-modal-box">
+      <div class="modal-top">
+        <span class="modal-title">📅 월간 묵상 캘린더</span>
+        <button type="button" class="modal-close" id="calModalCloseBtn" aria-label="닫기">×</button>
+      </div>
+      <div class="cal-header">
+        <div class="cal-month" id="calMonthLabel"></div>
+        <div class="cal-nav">
+          <button type="button" id="calPrevBtn" aria-label="이전 달">‹</button>
+          <button type="button" id="calNextBtn" aria-label="다음 달">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--sunday);"></span>주일 설교</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--gold);"></span>매일 묵상</span>
+        <span class="legend-item"><span class="legend-dot" style="background: #2f855a;"></span>완료</span>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "yesoo_qt_completed_dates_v2";
     const FONT_KEY = "yesoo_qt_font_size_v1";
@@ -1145,6 +1260,16 @@
           "1. 부정한 불을 쏟으라 (민 16:37) — 자기 열심과 탐욕의 불, 식은 불을 버리고 성령의 불로 채우라",
           "2. 번제단을 싸는 편판 (민 16:38) — 내 죄를 태우는 자리, 예수님 십자가의 그림자",
           "3. 기념물이 되게 하라 (민 16:40) — 하나님의 주권과 질서를 넘지 않는 믿음의 순례"
+        ],
+        // 그 주에만 부른 찬양·찬송가 (고정 예배 순서·송영은 제외). 영상 타임스탬프는 초 단위.
+        worshipSongs: [
+          { type: "찬양", title: "삶의 예배", startSec: 164, timeLabel: "02:44", part: "설교 전" },
+          { type: "찬양", title: "완전하신 나의 주", startSec: 585, timeLabel: "09:45", part: "설교 전" },
+          { type: "찬송가", title: "내 진정 사모하는", hymnNo: "88장", startSec: 917, timeLabel: "15:17", part: "설교 전" },
+          { type: "찬송가", title: "진리와 생명 되신 주", hymnNo: "630장", startSec: 1404, timeLabel: "23:24", part: "설교 전" },
+          { type: "찬양", title: "참 좋으신 주님", startSec: 1630, timeLabel: "27:10", part: "설교 전" },
+          { type: "찬양", title: "보혈을 지나", startSec: 4087, timeLabel: "1:08:07", part: "설교 후" },
+          { type: "찬송가", title: "살아계신 주", hymnNo: "171장", startSec: 4336, timeLabel: "1:12:16", part: "설교 후" }
         ],
         days: [
           {
@@ -1297,7 +1422,19 @@
     let calYear = Number(selectedDate.slice(0, 4));
     let calMonth = Number(selectedDate.slice(5, 7)) - 1; // 0-indexed
     let completedDates = loadCompleted();
-    let calendarOpen = true;
+
+    function openCalendarModal() {
+      calYear = Number(selectedDate.slice(0, 4));
+      calMonth = Number(selectedDate.slice(5, 7)) - 1;
+      renderCalendar();
+      document.getElementById("calModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCalendarModal() {
+      document.getElementById("calModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -1312,16 +1449,11 @@
       selectedDate = dateStr;
       calYear = Number(dateStr.slice(0, 4));
       calMonth = Number(dateStr.slice(5, 7)) - 1;
-
-
-    render();
+      closeCalendarModal();
+      render();
     }
 
     function renderCalendar() {
-      const card = document.getElementById("calendarCard");
-      card.classList.toggle("open", calendarOpen);
-      document.getElementById("calToggleBtn").textContent = calendarOpen ? "📅 캘린더 접기" : "📅 월간 캘린더";
-
       document.getElementById("calMonthLabel").textContent = `${calYear}년 ${calMonth + 1}월`;
 
       const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -1362,6 +1494,38 @@
           selectDate(btn.dataset.date);
         });
       });
+    }
+
+    function buildWorshipSection(week) {
+      const songs = week.worshipSongs || [];
+      if (!songs.length) return "";
+      let rows = "";
+      let lastPart = "";
+      songs.forEach((s, idx) => {
+        if (s.part && s.part !== lastPart) {
+          rows += `<div class="worship-part">${s.part}</div>`;
+          lastPart = s.part;
+        }
+        const badgeCls = s.type === "찬송가" ? "hymn" : "praise";
+        const titleHtml = s.hymnNo
+          ? `${s.title} <span class="worship-hymn-no">${s.hymnNo}</span>`
+          : s.title;
+        rows += `
+          <button type="button" class="worship-item" data-song-idx="${idx}">
+            <span class="worship-badge ${badgeCls}">${s.type}</span>
+            <span class="worship-title">${titleHtml}</span>
+            <span class="worship-time">${s.timeLabel}</span>
+          </button>`;
+      });
+      const dateLabel = week.sundayDate.replace(/-/g, ".");
+      return `
+        <div class="section">
+          <div class="section-label">🎵 이번 주 예배 찬양 · 찬송가</div>
+          <div class="worship-sub">${dateLabel} 주일 2부 예배 · 누르면 해당 구간부터 바로 재생됩니다</div>
+          <div class="worship-list">${rows}</div>
+          <div class="worship-player" id="worshipPlayer"></div>
+        </div>
+      `;
     }
 
     function render() {
@@ -1525,6 +1689,8 @@
             <div class="section-label">🙏 짧은 기도</div>
             <div class="prayer-box">${item.prayer}</div>
           </div>
+
+          ${buildWorshipSection(week)}
         `;
       }
 
@@ -1536,6 +1702,19 @@
           wrap.innerHTML = `<div class="video-box"><iframe src="https://www.youtube.com/embed/${week.videoId}?start=${dayItem.timestampSec}&autoplay=1&rel=0" title="${dayItem.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
         });
       }
+
+      cardEl.querySelectorAll(".worship-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const song = week.worshipSongs[Number(btn.dataset.songIdx)];
+          if (!song) return;
+          cardEl.querySelectorAll(".worship-item").forEach(b => b.classList.toggle("active", b === btn));
+          const player = document.getElementById("worshipPlayer");
+          const embedUrl = `https://www.youtube.com/embed/${week.videoId}?start=${song.startSec}&autoplay=1&rel=0`;
+          player.innerHTML = `<div class="inline-yt-frame"><iframe src="${embedUrl}" title="${song.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+          player.classList.add("open");
+          player.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
 
       cardEl.querySelectorAll(".font-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1556,9 +1735,18 @@
       }
     }
 
-    document.getElementById("calToggleBtn").addEventListener("click", () => {
-      calendarOpen = !calendarOpen;
-      renderCalendar();
+    document.getElementById("calToggleBtn").addEventListener("click", openCalendarModal);
+
+    document.getElementById("calModalCloseBtn").addEventListener("click", closeCalendarModal);
+
+    document.getElementById("calModal").addEventListener("click", (e) => {
+      if (e.target.id === "calModal") closeCalendarModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("calModal").classList.contains("open")) {
+        closeCalendarModal();
+      }
     });
 
     document.getElementById("calPrevBtn").addEventListener("click", () => {
