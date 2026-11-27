@@ -840,49 +840,59 @@
 
     /* 2026 표어 */
     .slogan-line {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 7px;
-      margin: -3px 0 10px;
-      font-size: 11.5px;
-      line-height: 1.4;
-      color: rgba(255, 255, 255, 0.88);
+      margin: -4px 0 11px;
+      padding: 4px 11px 4px 9px;
+      border: 1px solid rgba(217, 178, 111, 0.42);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      line-height: 1.35;
       letter-spacing: -0.1px;
+      color: #f2e8d3;
     }
 
     .slogan-line .dot {
       flex: 0 0 auto;
-      width: 5px;
-      height: 5px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
       background: #d9b26f;
     }
 
     .slogan-line b {
       font-weight: 700;
-      color: #f0d9a8;
+      color: #f6dfae;
     }
 
     /* 주일 설교 말씀 이북 (PDF) */
     .ebook-card {
       display: flex;
-      gap: 13px;
+      gap: 15px;
       align-items: center;
-      background: #f8f9f7;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      padding: 13px 14px;
+      border: 1px solid #ece3d0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fffdf8 0%, #f8f3e7 100%);
+      box-shadow: 0 1px 2px rgba(31, 36, 33, 0.03);
     }
 
     .ebook-cover {
       flex: 0 0 auto;
       display: block;
-      width: 76px;
-      border-radius: 5px;
+      width: 88px;
+      border-radius: 6px;
       overflow: hidden;
-      border: 1px solid #e2d9c6;
-      box-shadow: 0 4px 12px rgba(31, 36, 33, 0.14);
+      border: 1px solid #e6dcc4;
+      box-shadow: 0 6px 16px rgba(31, 36, 33, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
       background: #fbf7ee;
+      transition: transform 0.16s ease;
+    }
+
+    .ebook-cover:active {
+      transform: scale(0.98);
     }
 
     .ebook-cover img {
@@ -897,37 +907,43 @@
 
     .ebook-badge {
       display: inline-block;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #ffffff;
-      background: var(--gold);
+      background: linear-gradient(180deg, #b8934f, #a67c37);
       border-radius: 999px;
-      padding: 2px 9px;
-      margin-bottom: 6px;
-      letter-spacing: -0.2px;
+      padding: 2.5px 9px;
+      margin-bottom: 7px;
+      letter-spacing: 0.1px;
     }
 
     .ebook-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
-      line-height: 1.35;
+      line-height: 1.38;
       color: var(--text);
+      letter-spacing: -0.3px;
       word-break: keep-all;
       overflow-wrap: break-word;
     }
 
     .ebook-meta {
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 12.5px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: var(--text-sub);
+    }
+
+    .ebook-meta .sep {
+      color: #d3bd8e;
+      margin: 0 5px;
     }
 
     .ebook-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 9px;
+      margin-top: 11px;
     }
 
     .ebook-btn {
@@ -935,26 +951,33 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 12px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--accent);
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 13px;
+      border: 1px solid #ded4be;
+      background: #fffdf8;
+      color: var(--accent-deep, #2c5545);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       text-decoration: none;
       text-align: center;
+      letter-spacing: -0.2px;
     }
 
     .ebook-btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      border-color: #274b3e;
+      background: linear-gradient(180deg, #35685a 0%, #2c5545 100%);
       color: #ffffff;
+      box-shadow: 0 3px 10px rgba(44, 85, 69, 0.22);
     }
 
-    .card.fs-lg .ebook-title { font-size: 17.5px; }
-    .card.fs-xl .ebook-title { font-size: 19px; }
+    .ebook-btn:active {
+      transform: translateY(1px);
+    }
+
+    .card.fs-lg .ebook-title { font-size: 18px; }
+    .card.fs-xl .ebook-title { font-size: 19.5px; }
 
     /* YouTube Link Button */
     .yt-btn {
@@ -1666,7 +1689,7 @@
             <div class="ebook-info">
               <span class="ebook-badge">이북</span>
               <div class="ebook-title">${week.title}</div>
-              <div class="ebook-meta">${week.scripture} · ${week.preacher}<br/>묵상 소책자${pages}</div>
+              <div class="ebook-meta">${week.scripture}<span class="sep">·</span>${week.preacher}<br/>주일 2부 예배<span class="sep">·</span>묵상 소책자${pages}</div>
             </div>
           </div>
           <div class="ebook-actions">
