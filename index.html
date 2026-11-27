@@ -141,24 +141,6 @@
       text-decoration: none;
     }
 
-    .install-banner-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 13px 14px;
-      border-radius: 12px;
-      background: var(--accent-light);
-      border: 1.5px solid #bfd6c8;
-      color: var(--accent);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
     .install-steps {
       display: flex;
       flex-direction: column;
@@ -529,6 +511,19 @@
       gap: 4px;
     }
 
+    .font-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .font-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
     .font-controls {
       display: inline-flex;
       align-items: center;
@@ -739,6 +734,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
       width: 100%;
       text-decoration: none;
       background: #fff5f5;
@@ -774,6 +771,8 @@
       font-size: 12.5px;
       color: var(--text-sub);
       font-weight: 500;
+      white-space: nowrap;
+      margin-left: auto;
     }
 
     /* Bottom Action Bar */
@@ -996,7 +995,6 @@
         <a class="footer-link-btn" href="http://www.yesoo.or.kr/home/index.do">교회 홈페이지</a>
         <a class="footer-link-btn" href="https://www.youtube.com/@%EC%98%88%EC%88%98%EC%A4%91%EC%95%99%EA%B5%90%ED%9A%8C-q9v">교회 유튜브</a>
       </div>
-      <button type="button" class="install-banner-btn" id="installHomeBtn">📱 바탕화면(홈 화면)에 바로가기 추가</button>
     </footer>
   </div>
 
@@ -1008,29 +1006,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-
-  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-label="바탕화면 추가 안내">
-    <div class="modal-box">
-      <div class="modal-top">
-        <span class="modal-title">바탕화면(홈 화면) 추가 방법</span>
-        <button type="button" class="modal-close" id="installCloseBtn" aria-label="닫기">×</button>
-      </div>
-      <div class="install-steps">
-        <div class="install-step-box">
-          <strong>안드로이드 (크롬 · 삼성 인터넷)</strong>
-          브라우저 오른쪽 위 <b>[⋮]</b>(또는 하단 <b>[≡]</b>) 메뉴를 누른 뒤 <b>[홈 화면에 추가]</b>를 선택하세요.
-        </div>
-        <div class="install-step-box">
-          <strong>아이폰 (Safari)</strong>
-          화면 아래 가운데 <b>[공유 □↑]</b> 버튼을 누른 뒤 <b>[홈 화면에 추가]</b>를 선택하세요.
-        </div>
-        <div class="share-guide-note" id="installFileHint" style="display:none;">
-          현재 <b>로컬 파일</b>로 열려 있어요. 카톡 내 뷰어에서는 추가 메뉴가 안 보일 수 있으니, <b>크롬 또는 삼성 인터넷</b>으로 연 뒤 위 메뉴를 눌러주세요.
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary" id="installOkBtn">확인</button>
-    </div>
-  </div>
 
   <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-label="인포그래픽 공유">
     <div class="modal-box">
@@ -1237,37 +1212,7 @@
       selectedDate = dateStr;
       calYear = Number(dateStr.slice(0, 4));
       calMonth = Number(dateStr.slice(5, 7)) - 1;
-      let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
 
-    document.getElementById("installHomeBtn").addEventListener("click", async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      const isHttp = location.protocol === "http:" || location.protocol === "https:";
-      document.getElementById("installFileHint").style.display = isHttp ? "none" : "block";
-      document.getElementById("installModal").classList.add("open");
-    });
-
-    document.getElementById("installCloseBtn").addEventListener("click", () => {
-      document.getElementById("installModal").classList.remove("open");
-    });
-
-    document.getElementById("installOkBtn").addEventListener("click", () => {
-      document.getElementById("installModal").classList.remove("open");
-    });
-
-    document.getElementById("installModal").addEventListener("click", (e) => {
-      if (e.target.id === "installModal") {
-        document.getElementById("installModal").classList.remove("open");
-      }
-    });
 
     render();
     }
@@ -1374,10 +1319,13 @@
       const cardEl = document.getElementById("devotionalCard");
       cardEl.className = "card" + (fontSizeMode === "lg" ? " fs-lg" : fontSizeMode === "xl" ? " fs-xl" : "");
       const fontControlsHtml = `
-        <div class="font-controls" role="group" aria-label="글꼴 크기">
+        <div class="font-wrap">
+          <span class="font-label">글자 크기 조절</span>
+          <div class="font-controls" role="group" aria-label="글자 크기 조절">
           <button type="button" class="font-btn ${fontSizeMode === "md" ? "active" : ""}" data-fs="md">보통</button>
           <button type="button" class="font-btn ${fontSizeMode === "lg" ? "active" : ""}" data-fs="lg">크게</button>
           <button type="button" class="font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">아주크게</button>
+          </div>
         </div>
       `;
       const isDone = completedDates.includes(selectedDate);
@@ -1453,7 +1401,7 @@
             <a class="yt-btn" href="${ytUrl}">
               <span class="yt-left">
                 <span class="yt-dot">▶</span>
-                <span>설교 해당 구간 바로 듣기</span>
+                <span>설교 구간 듣기</span>
               </span>
               <span class="yt-time">${item.timestampLabel}</span>
             </a>
