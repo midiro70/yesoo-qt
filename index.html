@@ -767,6 +767,65 @@
       flex-shrink: 0;
     }
 
+    .weekday-video-trigger {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      background: #111;
+      overflow: hidden;
+      font-family: inherit;
+    }
+
+    .weekday-video-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .weekday-video-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .weekday-play-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--accent-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      padding-left: 3px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .weekday-clip-badge {
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      max-width: 92%;
+    }
+
     .inline-yt-wrap {
       display: none;
       margin-top: 12px;
@@ -1429,6 +1488,16 @@
           </div>
           <h2 class="day-title">${item.title}</h2>
 
+          <div class="video-wrap" id="weekdayVideoWrap">
+            <button type="button" class="weekday-video-trigger" id="weekdayVideoTrigger" aria-label="설교 구간 재생">
+              <img src="https://i.ytimg.com/vi/${week.videoId}/hqdefault.jpg" alt="${week.title}" />
+              <div class="weekday-video-overlay">
+                <div class="weekday-play-circle">▶</div>
+                <span class="weekday-clip-badge">설교 구간 듣기 · ${item.timestampLabel}</span>
+              </div>
+            </button>
+          </div>
+
           <div class="verse-box">
             <div class="verse-ref">${item.verseRef}</div>
             <div class="verse-text">${item.verseText}</div>
@@ -1438,19 +1507,7 @@
             <div class="section-label">📖 설교 묵상</div>
             <div class="section-body">${item.summary}</div>
             <div class="quote-highlight">${item.quote}</div>
-            <button type="button" class="yt-btn" id="inlineYtBtn" style="width:100%; border:none; cursor:pointer; font-family:inherit;">
-              <span class="yt-left">
-                <span class="yt-dot">▶</span>
-                <span>설교 구간 듣기</span>
-              </span>
-              <span class="yt-time">${item.timestampLabel}</span>
-            </button>
-            <div class="inline-yt-wrap" id="inlineYtWrap">
-              <div class="inline-yt-frame" id="inlineYtFrame"></div>
-              <div class="inline-yt-fallback">
-                <a href="${ytUrl}" target="_blank" rel="noopener">유튜브 앱에서 크게 보기 ↗</a>
-              </div>
-            </div>
+
           </div>
 
           <div class="section">
@@ -1470,20 +1527,12 @@
         `;
       }
 
-      const inlineYtBtn = document.getElementById("inlineYtBtn");
-      if (inlineYtBtn) {
-        inlineYtBtn.addEventListener("click", () => {
-          const wrap = document.getElementById("inlineYtWrap");
-          const frame = document.getElementById("inlineYtFrame");
+      const weekdayVideoTrigger = document.getElementById("weekdayVideoTrigger");
+      if (weekdayVideoTrigger) {
+        weekdayVideoTrigger.addEventListener("click", () => {
+          const wrap = document.getElementById("weekdayVideoWrap");
           const dayItem = week.days[entry.dayIdx];
-          const isOpen = wrap.classList.contains("open");
-          if (isOpen) {
-            wrap.classList.remove("open");
-            frame.innerHTML = "";
-          } else {
-            wrap.classList.add("open");
-            frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${week.videoId}?start=${dayItem.timestampSec}&autoplay=1&rel=0" title="설교 구간 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-          }
+          wrap.innerHTML = `<div class="video-box"><iframe src="https://www.youtube.com/embed/${week.videoId}?start=${dayItem.timestampSec}&autoplay=1&rel=0" title="${dayItem.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
         });
       }
 
