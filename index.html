@@ -1475,13 +1475,14 @@
         inlineYtBtn.addEventListener("click", () => {
           const wrap = document.getElementById("inlineYtWrap");
           const frame = document.getElementById("inlineYtFrame");
+          const dayItem = week.days[entry.dayIdx];
           const isOpen = wrap.classList.contains("open");
           if (isOpen) {
             wrap.classList.remove("open");
             frame.innerHTML = "";
           } else {
             wrap.classList.add("open");
-            frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${week.videoId}?start=${item.timestampSec}&autoplay=1&rel=0" title="설교 구간 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${week.videoId}?start=${dayItem.timestampSec}&autoplay=1&rel=0" title="설교 구간 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
           }
         });
       }
