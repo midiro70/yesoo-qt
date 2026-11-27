@@ -584,6 +584,34 @@
       box-sizing: border-box;
     }
 
+    .group-modal-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #edf5f0;
+      border: 1px solid #cce0d4;
+      color: var(--accent-deep);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .group-modal-recopy {
+      flex-shrink: 0;
+      border: 1px solid var(--accent);
+      background: #ffffff;
+      color: var(--accent-deep);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
     .group-modal-body {
       background: #faf7f0;
       border: 1px solid #e6dec8;
@@ -1666,9 +1694,9 @@
         <button type="button" class="modal-close" id="groupModalClose" aria-label="닫기">✕</button>
       </div>
       <div class="group-modal-body" id="groupModalBody"></div>
-      <div class="share-actions">
-        <button type="button" class="share-btn primary" id="groupModalCopyBtn">다시 복사하기</button>
-        <button type="button" class="share-btn secondary" id="groupModalDoneBtn">닫기</button>
+      <div class="group-modal-notice">
+        <span>✓ 내용이 복사되었습니다. 카카오톡 등 원하는 곳에 바로 붙여넣기 하세요.</span>
+        <button type="button" class="group-modal-recopy" id="groupModalCopyBtn">다시 복사</button>
       </div>
     </div>
   </div>
