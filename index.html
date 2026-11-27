@@ -584,6 +584,21 @@
       box-sizing: border-box;
     }
 
+    .group-modal-body {
+      background: #faf7f0;
+      border: 1px solid #e6dec8;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      max-height: 55vh;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
     .group-copy-btn {
       margin: 4px 0 18px;
       width: 100%;
@@ -1641,6 +1656,23 @@
 
   <div class="toast" id="toast"></div>
 
+  <div class="modal-backdrop" id="groupModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="groupModalTitle">📋 소그룹 나눔지 복사됨</h2>
+          <p>단톡방에 바로 붙여넣기 하실 수 있어요</p>
+        </div>
+        <button type="button" class="modal-close" id="groupModalClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="group-modal-body" id="groupModalBody"></div>
+      <div class="share-actions">
+        <button type="button" class="share-btn primary" id="groupModalCopyBtn">다시 복사하기</button>
+        <button type="button" class="share-btn secondary" id="groupModalDoneBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-label="인포그래픽 공유">
     <div class="modal-box">
       <div class="modal-top">
@@ -2198,8 +2230,6 @@
 
           <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (본문·질문·기도까지)</button>
 
-          <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (주일 요약·전체 흐름)</button>
-
           ${buildWorshipSection(week)}
           ${buildEbookSection(week)}
         `;
@@ -2416,81 +2446,52 @@
       const groupCopyBtn = document.getElementById("groupCopyBtn");
       if (groupCopyBtn) {
         groupCopyBtn.addEventListener("click", async () => {
-          let txt = "";
-          if (entry.type === "sunday") {
-            txt = [
-              `[예수중앙교회 소그룹 말씀 나눔]`,
-              `${week.sundayDate} (주일)`,
-              ``,
-              `${week.title}`,
-              `(${week.scripture})`,
-              ``,
-              `■ 설교 요약`,
-              week.sundaySummary,
-              ``,
-              `■ 한 주간 묵상 흐름`,
-              ...week.sundayOutline.map((o, i) => `${i + 1}. ${o}`),
-              ``,
-              `▶ 말씀 묵상 웹앱`,
-              `https://bit.ly/YeSooQT`
-            ].join("\n");
-          } else {
-            const d = week.days[entry.dayIdx];
-            const myNote = (memoMap[selectedDate] || "").trim();
-            txt = [
-              `[예수중앙교회 소그룹 말씀 나눔]`,
-              `${selectedDate.replace(/-/g, ".")} (${d.label.match(/\(([일월화수목금토])\)/)?.[1] || ""})`,
-              ``,
-              `${d.title}`,
-              ``,
-              `■ 오늘의 말씀`,
-              `(${d.verseRef})`,
-              `"${d.verseText}"`,
-              ``,
-              `■ 묵상 요약`,
-              d.summary,
-              ``,
-              `■ 나눔 질문`,
-              ...d.questions.map((q, i) => `${i + 1}. ${q}`),
-              ``,
-              `■ 오늘의 실천`,
-              d.action,
-              ``,
-              `■ 짧은 기도`,
-              d.prayer,
-              ...(myNote ? [``, `■ 내 묵상 한 줄`, myNote] : []),
-              ``,
-              `▶ 말씀 묵상 웹앱`,
-              `https://bit.ly/YeSooQT`
-            ].join("\n");
-          }
+          const d = week.days[entry.dayIdx];
+          const myNote = (memoMap[selectedDate] || "").trim();
+          const praiseLines = (week.worshipSongs || []).map(s => `- ${s.title}`);
+          const txt = [
+            `[예수중앙교회 소그룹 말씀 나눔]`,
+            `${selectedDate.replace(/-/g, ".")} (${d.label.match(/\(([일월화수목금토])\)/)?.[1] || ""})`,
+            ``,
+            `${d.title}`,
+            ``,
+            `■ 오늘의 말씀`,
+            `(${d.verseRef})`,
+            `"${d.verseText}"`,
+            ...(praiseLines.length ? [``, `■ 이번 주 찬양`, ...praiseLines] : []),
+            ``,
+            `■ 묵상 요약`,
+            d.summary,
+            ``,
+            `■ 나눔 질문`,
+            ...d.questions.map((q, i) => `${i + 1}. ${q}`),
+            ``,
+            `■ 오늘의 실천`,
+            d.action,
+            ``,
+            `■ 짧은 기도`,
+            d.prayer,
+            ...(myNote ? [``, `■ 내 묵상 한 줄`, myNote] : []),
+            ``,
+            `▶ 말씀 묵상 웹앱`,
+            `https://bit.ly/YeSooQT`
+          ].join("\n");
           try {
             await navigator.clipboard.writeText(txt);
-            showToast("소그룹 나눔지를 복사했어요! 단톡방에 붙여넣으세요.");
+            showToast("소그룹 나눔지를 복사했어요!");
           } catch {
-            showToast("복사에 실패했습니다.");
+            showToast("아래 내용을 길게 눌러 복사해 주세요.");
+          }
+          const gm = document.getElementById("groupModal");
+          const gmBody = document.getElementById("groupModalBody");
+          if (gm && gmBody) {
+            gmBody.textContent = txt;
+            gm.classList.add("open");
+            gm.setAttribute("aria-hidden", "false");
           }
         });
       }
 
-      const ratePopBtn = document.getElementById("ratePopBtn");
-      const fontPopBtn = document.getElementById("fontPopBtn");
-      const ratePopover = document.getElementById("ratePopover");
-      const fontPopover = document.getElementById("fontPopover");
-      if (ratePopBtn && ratePopover) {
-        ratePopBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (fontPopover) fontPopover.classList.remove("open");
-          ratePopover.classList.toggle("open");
-        });
-      }
-      if (fontPopBtn && fontPopover) {
-        fontPopBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (ratePopover) ratePopover.classList.remove("open");
-          fontPopover.classList.toggle("open");
-        });
-      }
       cardEl.querySelectorAll(".font-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           fontSizeMode = btn.dataset.fs;
@@ -2853,6 +2854,35 @@
 
       openShareModal(dataUrl, fileName, ytUrl);
     });
+
+    const groupModal = document.getElementById("groupModal");
+    const groupModalClose = document.getElementById("groupModalClose");
+    const groupModalDoneBtn = document.getElementById("groupModalDoneBtn");
+    const groupModalCopyBtn = document.getElementById("groupModalCopyBtn");
+    function closeGroupModal() {
+      if (!groupModal) return;
+      groupModal.classList.remove("open");
+      groupModal.setAttribute("aria-hidden", "true");
+    }
+    if (groupModalClose) groupModalClose.addEventListener("click", closeGroupModal);
+    if (groupModalDoneBtn) groupModalDoneBtn.addEventListener("click", closeGroupModal);
+    if (groupModal) {
+      groupModal.addEventListener("click", (e) => {
+        if (e.target === groupModal) closeGroupModal();
+      });
+    }
+    if (groupModalCopyBtn) {
+      groupModalCopyBtn.addEventListener("click", async () => {
+        const gmBody = document.getElementById("groupModalBody");
+        if (!gmBody) return;
+        try {
+          await navigator.clipboard.writeText(gmBody.textContent);
+          showToast("소그룹 나눔지를 다시 복사했어요!");
+        } catch {
+          showToast("복사에 실패했습니다.");
+        }
+      });
+    }
 
     render();
   </script>
