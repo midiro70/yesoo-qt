@@ -506,6 +506,176 @@
       gap: 4px;
     }
 
+    .star-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #94a3b8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .star-btn.starred {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .memo-box {
+      margin-top: 10px;
+      background: #fffdf7;
+      border: 1px solid #e6dec8;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .memo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .memo-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-deep);
+    }
+
+    .memo-saved {
+      font-size: 11.5px;
+      color: #2f855a;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .memo-saved.show {
+      opacity: 1;
+    }
+
+    .memo-input {
+      width: 100%;
+      min-height: 64px;
+      border: 1px solid #e2d9c3;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: #ffffff;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+
+    .group-copy-btn {
+      margin-top: 10px;
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--accent-deep);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .group-copy-btn:active {
+      background: #e2e8f0;
+    }
+
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f5f2e9;
+      border: 1px solid #e6dec8;
+    }
+
+    .tts-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tts-btn.playing {
+      background: #b45309;
+    }
+
+    .tts-stop {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: none;
+    }
+
+    .tts-stop.visible {
+      display: inline-block;
+    }
+
+    .tts-rate-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tts-rate-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .tts-rate-btn.active {
+      background: var(--accent-deep);
+      color: #ffffff;
+      border-color: var(--accent-deep);
+    }
+
     .font-wrap {
       display: inline-flex;
       align-items: center;
@@ -1386,6 +1556,15 @@
     const STORAGE_KEY = "yesoo_qt_completed_dates_v2";
     const FONT_KEY = "yesoo_qt_font_size_v1";
     let fontSizeMode = localStorage.getItem(FONT_KEY) || "md";
+    const TTS_RATE_KEY = "yesoo_qt_tts_rate_v1";
+    let ttsRate = Number(localStorage.getItem(TTS_RATE_KEY) || "1.0");
+    let ttsState = "idle"; // idle | playing | paused
+    const STAR_KEY = "yesoo_qt_starred_dates_v1";
+    const MEMO_KEY = "yesoo_qt_memos_v1";
+    let starredDates = [];
+    let memoMap = {};
+    try { starredDates = JSON.parse(localStorage.getItem(STAR_KEY) || "[]"); } catch {}
+    try { memoMap = JSON.parse(localStorage.getItem(MEMO_KEY) || "{}"); } catch {}
 
     // 주차별 데이터 (매주 일요일 설교 + 월~토 6일 묵상)
     const WEEKS = [
@@ -1784,10 +1963,24 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
+              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
+            </div>
             ${fontControlsHtml}
           </div>
           <h2 class="day-title">${week.title}</h2>
+          <div class="tts-bar" id="ttsBar">
+            <div class="tts-left">
+              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 말씀 듣기</button>
+              <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
+            </div>
+            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
+              <button type="button" class="tts-rate-btn" data-rate="0.9">0.9x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1">1.0x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.15">1.15x</button>
+            </div>
+          </div>
 
           ${playerHtml}
 
@@ -1804,6 +1997,7 @@
           <div class="section">
             <div class="section-label">🧭 한 주간 묵상 흐름</div>
             <ul class="question-list">${outlineHtml}</ul>
+            <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (주일 요약·전체 흐름)</button>
             <a class="yt-btn" href="${watchUrl}">
               <span class="yt-left">
                 <span class="yt-dot">▶</span>
@@ -1820,10 +2014,24 @@
 
         cardEl.innerHTML = `
           <div class="day-header">
-            <span class="day-pill">${item.label}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="day-pill">${item.label}</span>
+              <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
+            </div>
             ${fontControlsHtml}
           </div>
           <h2 class="day-title">${item.title}</h2>
+          <div class="tts-bar" id="ttsBar">
+            <div class="tts-left">
+              <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 말씀 듣기</button>
+              <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
+            </div>
+            <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
+              <button type="button" class="tts-rate-btn" data-rate="0.9">0.9x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1">1.0x</button>
+              <button type="button" class="tts-rate-btn" data-rate="1.15">1.15x</button>
+            </div>
+          </div>
 
           <div class="video-wrap" id="weekdayVideoWrap">
             <button type="button" class="weekday-video-trigger" id="weekdayVideoTrigger" aria-label="설교 구간 재생">
@@ -1850,6 +2058,14 @@
           <div class="section">
             <div class="section-label">💭 오늘의 묵상 질문</div>
             <ul class="question-list">${questionsHtml}</ul>
+            <div class="memo-box">
+              <div class="memo-top">
+                <span class="memo-label">✏️ 내 묵상 한 줄 메모 (내 폰에만 저장)</span>
+                <span class="memo-saved" id="memoSavedBadge">저장됨</span>
+              </div>
+              <textarea class="memo-input" id="memoInput" placeholder="오늘 마음에 와닿은 말씀이나 결단을 짧게 적어 두세요..."></textarea>
+            </div>
+            <button type="button" class="group-copy-btn" id="groupCopyBtn">📋 소그룹 나눔지 복사 (본문·요약·질문)</button>
           </div>
 
           <div class="section">
@@ -1888,6 +2104,188 @@
           player.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
       });
+
+      function stopSpeech() {
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } catch {}
+        ttsState = "idle";
+        updateTtsUi();
+      }
+
+      function updateTtsUi() {
+        const playBtn = document.getElementById("ttsPlayBtn");
+        const stopBtn = document.getElementById("ttsStopBtn");
+        if (!playBtn || !stopBtn) return;
+        if (ttsState === "playing") {
+          playBtn.textContent = "⏸ 일시정지";
+          playBtn.classList.add("playing");
+          stopBtn.classList.add("visible");
+        } else if (ttsState === "paused") {
+          playBtn.textContent = "▶ 이어 듣기";
+          playBtn.classList.remove("playing");
+          stopBtn.classList.add("visible");
+        } else {
+          playBtn.textContent = "🔊 말씀 듣기";
+          playBtn.classList.remove("playing");
+          stopBtn.classList.remove("visible");
+        }
+        document.querySelectorAll(".tts-rate-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.rate) === ttsRate);
+        });
+      }
+
+      function buildTtsText() {
+        if (entry.type === "sunday") {
+          return [
+            `예수중앙교회 주일 설교. ${week.title}.`,
+            `본문, ${week.scripture}. ${week.preacher}.`,
+            week.sundaySummary,
+            `한 주간 묵상 흐름. ${week.sundayOutline.join(". ")}.`
+          ].join(" ");
+        }
+        const d = week.days[entry.dayIdx];
+        return [
+          `${d.label}. ${d.title}.`,
+          `오늘의 말씀, ${d.verseRef}. ${d.verseText}.`,
+          `설교 묵상. ${d.summary}`,
+          d.quote,
+          `오늘의 묵상 질문. ${d.questions.join(" ")}`,
+          `오늘의 실천. ${d.action}`,
+          `짧은 기도. ${d.prayer}`
+        ].join(" ");
+      }
+
+      function startSpeech() {
+        if (!("speechSynthesis" in window)) {
+          showToast("이 브라우저에서는 음성 읽기를 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(buildTtsText());
+        utter.lang = "ko-KR";
+        utter.rate = ttsRate;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
+        if (koVoice) utter.voice = koVoice;
+        utter.onend = () => { ttsState = "idle"; updateTtsUi(); };
+        utter.onerror = () => { ttsState = "idle"; updateTtsUi(); };
+        ttsState = "playing";
+        updateTtsUi();
+        window.speechSynthesis.speak(utter);
+      }
+
+      stopSpeech();
+      const ttsPlayBtn = document.getElementById("ttsPlayBtn");
+      const ttsStopBtn = document.getElementById("ttsStopBtn");
+      if (ttsPlayBtn) {
+        ttsPlayBtn.addEventListener("click", () => {
+          if (!("speechSynthesis" in window)) {
+            showToast("이 브라우저에서는 음성 읽기를 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.");
+            return;
+          }
+          if (ttsState === "playing") {
+            window.speechSynthesis.pause();
+            ttsState = "paused";
+            updateTtsUi();
+          } else if (ttsState === "paused") {
+            window.speechSynthesis.resume();
+            ttsState = "playing";
+            updateTtsUi();
+          } else {
+            startSpeech();
+          }
+        });
+      }
+      if (ttsStopBtn) {
+        ttsStopBtn.addEventListener("click", stopSpeech);
+      }
+      document.querySelectorAll(".tts-rate-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ttsRate = Number(btn.dataset.rate);
+          try { localStorage.setItem(TTS_RATE_KEY, String(ttsRate)); } catch {}
+          if (ttsState === "playing" || ttsState === "paused") {
+            startSpeech();
+          } else {
+            updateTtsUi();
+          }
+        });
+      });
+
+      const starToggleBtn = document.getElementById("starToggleBtn");
+      if (starToggleBtn) {
+        starToggleBtn.addEventListener("click", () => {
+          if (starredDates.includes(selectedDate)) {
+            starredDates = starredDates.filter(d => d !== selectedDate);
+            showToast("책갈피에서 뺐어요.");
+          } else {
+            starredDates.push(selectedDate);
+            showToast("★ 말씀 책갈피에 저장했어요!");
+          }
+          try { localStorage.setItem(STAR_KEY, JSON.stringify(starredDates)); } catch {}
+          render();
+        });
+      }
+
+      const memoInput = document.getElementById("memoInput");
+      const memoSavedBadge = document.getElementById("memoSavedBadge");
+      if (memoInput) {
+        memoInput.value = memoMap[selectedDate] || "";
+        let memoTimer = null;
+        memoInput.addEventListener("input", () => {
+          memoMap[selectedDate] = memoInput.value;
+          try { localStorage.setItem(MEMO_KEY, JSON.stringify(memoMap)); } catch {}
+          if (memoSavedBadge) {
+            memoSavedBadge.classList.add("show");
+            clearTimeout(memoTimer);
+            memoTimer = setTimeout(() => memoSavedBadge.classList.remove("show"), 1200);
+          }
+        });
+      }
+
+      const groupCopyBtn = document.getElementById("groupCopyBtn");
+      if (groupCopyBtn) {
+        groupCopyBtn.addEventListener("click", async () => {
+          let txt = "";
+          if (entry.type === "sunday") {
+            txt = [
+              `[예수중앙교회 소그룹 말씀 나눔]`,
+              `${week.title} (${week.scripture}) · ${week.sundayDate}`,
+              ``,
+              `■ 설교 요약`,
+              week.sundaySummary,
+              ``,
+              `■ 한 주간 묵상 흐름`,
+              ...week.sundayOutline.map((o, i) => `${i + 1}. ${o}`),
+              ``,
+              `▶ 말씀 묵상 웹앱: https://bit.ly/YeSooQT`
+            ].join("\n");
+          } else {
+            const d = week.days[entry.dayIdx];
+            const myNote = (memoMap[selectedDate] || "").trim();
+            txt = [
+              `[예수중앙교회 소그룹 말씀 나눔 · ${d.label}]`,
+              `${d.title}`,
+              `(${d.verseRef}) "${d.verseText}"`,
+              ``,
+              `■ 묵상 요약`,
+              d.summary,
+              ``,
+              `■ 나눔 질문`,
+              ...d.questions.map((q, i) => `${i + 1}. ${q}`),
+              ...(myNote ? [``, `■ 내 묵상 나눔`, myNote] : []),
+              ``,
+              `▶ 말씀 묵상 웹앱: https://bit.ly/YeSooQT`
+            ].join("\n");
+          }
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast("소그룹 나눔지를 복사했어요! 단톡방에 붙여넣으세요.");
+          } catch {
+            showToast("복사에 실패했습니다.");
+          }
+        });
+      }
 
       cardEl.querySelectorAll(".font-btn").forEach(btn => {
         btn.addEventListener("click", () => {
