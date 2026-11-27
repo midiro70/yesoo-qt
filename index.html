@@ -606,6 +606,96 @@
       background: #e2e8f0;
     }
 
+    .card-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #ede6d6;
+      position: relative;
+    }
+
+    .card-top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .card-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid #dfd7c4;
+      background: #faf7f0;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-tool-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .mini-tool-btn.playing {
+      background: #b45309;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+
+    .mini-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 36px;
+      z-index: 30;
+      background: #ffffff;
+      border: 1px solid #dfd7c4;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+      gap: 4px;
+    }
+
+    .mini-popover.open {
+      display: flex;
+    }
+
+    .pop-opt {
+      border: none;
+      background: #f5f2e9;
+      color: #475569;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pop-opt.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     .card-settings-bar {
       display: flex;
       align-items: center;
@@ -1978,22 +2068,30 @@
       // Main Card
       const cardEl = document.getElementById("devotionalCard");
       cardEl.className = "card" + (fontSizeMode === "lg" ? " fs-lg" : fontSizeMode === "xl" ? " fs-xl" : "");
-      const fontControlsHtml = `
-        <div class="font-controls" role="group" aria-label="글자 크기 조절" title="글자 크기 조절">
-          <button type="button" class="font-btn ${fontSizeMode === "md" ? "active" : ""}" data-fs="md">가</button>
-          <button type="button" class="font-btn ${fontSizeMode === "lg" ? "active" : ""}" data-fs="lg">가+</button>
-          <button type="button" class="font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">가++</button>
-        </div>
-      `;
-      const settingsBarHtml = `
-        <div class="card-settings-bar">
-          ${fontControlsHtml}
-          <div class="tts-rate-wrap" role="group" aria-label="읽기 속도">
-            <button type="button" class="tts-rate-btn" data-rate="0.5">0.5x</button>
-            <button type="button" class="tts-rate-btn" data-rate="0.75">0.75x</button>
-            <button type="button" class="tts-rate-btn" data-rate="1">1x</button>
-            <button type="button" class="tts-rate-btn" data-rate="1.25">1.25x</button>
-            <button type="button" class="tts-rate-btn" data-rate="1.5">1.5x</button>
+      const fsLabelMap = { md: "가", lg: "가+", xl: "가++" };
+      const topBarHtml = (datePillHtml) => `
+        <div class="card-top-bar">
+          <div class="card-top-left">
+            ${datePillHtml}
+            <button type="button" class="mini-tool-btn ${starredDates.includes(selectedDate) ? "active" : ""}" id="starToggleBtn" aria-label="책갈피">${starredDates.includes(selectedDate) ? "★" : "☆"}</button>
+          </div>
+          <div class="card-top-actions">
+            <button type="button" class="mini-tool-btn" id="ttsPlayBtn">🔊 듣기</button>
+            <button type="button" class="mini-tool-btn" id="ttsStopBtn" style="display:none;padding:0 8px;">■</button>
+            <button type="button" class="mini-tool-btn" id="ratePopBtn">${ttsRate}x ▾</button>
+            <button type="button" class="mini-tool-btn" id="fontPopBtn">${fsLabelMap[fontSizeMode] || "가"} ▾</button>
+          </div>
+          <div class="mini-popover" id="ratePopover">
+            <button type="button" class="pop-opt tts-rate-btn" data-rate="0.5">0.5x</button>
+            <button type="button" class="pop-opt tts-rate-btn" data-rate="0.75">0.75x</button>
+            <button type="button" class="pop-opt tts-rate-btn" data-rate="1">1x</button>
+            <button type="button" class="pop-opt tts-rate-btn" data-rate="1.25">1.25x</button>
+            <button type="button" class="pop-opt tts-rate-btn" data-rate="1.5">1.5x</button>
+          </div>
+          <div class="mini-popover" id="fontPopover">
+            <button type="button" class="pop-opt font-btn ${fontSizeMode === "md" ? "active" : ""}" data-fs="md">보통 (가)</button>
+            <button type="button" class="pop-opt font-btn ${fontSizeMode === "lg" ? "active" : ""}" data-fs="lg">크게 (가+)</button>
+            <button type="button" class="pop-opt font-btn ${fontSizeMode === "xl" ? "active" : ""}" data-fs="xl">아주 크게 (가++)</button>
           </div>
         </div>
       `;
@@ -2016,16 +2114,8 @@
              </a>`;
 
         cardEl.innerHTML = `
-          ${settingsBarHtml}
-          <div class="day-header">
-            <span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>
-            <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
-          </div>
+          ${topBarHtml(`<span class="day-pill sunday">주일 · ${Number(week.sundayDate.slice(5,7))}/${Number(week.sundayDate.slice(8,10))}</span>`)}
           <h2 class="day-title">${week.title}</h2>
-          <div class="tts-play-row">
-            <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 오늘의 말씀 듣기</button>
-            <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
-          </div>
 
           ${playerHtml}
 
@@ -2058,16 +2148,8 @@
         const questionsHtml = item.questions.map(q => `<li>${q}</li>`).join("");
 
         cardEl.innerHTML = `
-          ${settingsBarHtml}
-          <div class="day-header">
-            <span class="day-pill">${item.label}</span>
-            <button type="button" class="star-btn ${starredDates.includes(selectedDate) ? "starred" : ""}" id="starToggleBtn">${starredDates.includes(selectedDate) ? "★ 책갈피" : "☆ 책갈피"}</button>
-          </div>
+          ${topBarHtml(`<span class="day-pill">${item.label}</span>`)}
           <h2 class="day-title">${item.title}</h2>
-          <div class="tts-play-row">
-            <button type="button" class="tts-btn" id="ttsPlayBtn">🔊 오늘의 말씀 듣기</button>
-            <button type="button" class="tts-stop" id="ttsStopBtn">정지</button>
-          </div>
 
           <div class="video-wrap" id="weekdayVideoWrap">
             <button type="button" class="weekday-video-trigger" id="weekdayVideoTrigger" aria-label="설교 구간 재생">
@@ -2163,20 +2245,22 @@
       function updateTtsUi() {
         const playBtn = document.getElementById("ttsPlayBtn");
         const stopBtn = document.getElementById("ttsStopBtn");
+        const ratePopBtn = document.getElementById("ratePopBtn");
         if (!playBtn || !stopBtn) return;
         if (ttsState === "playing") {
-          playBtn.textContent = "⏸ 일시정지";
+          playBtn.textContent = "⏸ 정지";
           playBtn.classList.add("playing");
-          stopBtn.classList.add("visible");
+          stopBtn.style.display = "inline-flex";
         } else if (ttsState === "paused") {
-          playBtn.textContent = "▶ 이어듣기";
+          playBtn.textContent = "▶ 이어";
           playBtn.classList.remove("playing");
-          stopBtn.classList.add("visible");
+          stopBtn.style.display = "inline-flex";
         } else {
-          playBtn.textContent = "🔊 오늘의 말씀 듣기";
+          playBtn.textContent = "🔊 듣기";
           playBtn.classList.remove("playing");
-          stopBtn.classList.remove("visible");
+          stopBtn.style.display = "none";
         }
+        if (ratePopBtn) ratePopBtn.textContent = `${ttsRate}x ▾`;
         document.querySelectorAll(".tts-rate-btn[data-rate]").forEach(b => {
           b.classList.toggle("active", Number(b.dataset.rate) === ttsRate);
         });
@@ -2283,6 +2367,7 @@
         btn.addEventListener("click", () => {
           ttsRate = Number(btn.dataset.rate);
           try { localStorage.setItem(TTS_RATE_KEY, String(ttsRate)); } catch {}
+          if (ratePopover) ratePopover.classList.remove("open");
           if (ttsState === "playing") {
             speakFromChunk(ttsChunkIdx);
           } else {
@@ -2365,6 +2450,29 @@
           }
         });
       }
+
+      const ratePopBtn = document.getElementById("ratePopBtn");
+      const fontPopBtn = document.getElementById("fontPopBtn");
+      const ratePopover = document.getElementById("ratePopover");
+      const fontPopover = document.getElementById("fontPopover");
+      if (ratePopBtn && ratePopover) {
+        ratePopBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (fontPopover) fontPopover.classList.remove("open");
+          ratePopover.classList.toggle("open");
+        });
+      }
+      if (fontPopBtn && fontPopover) {
+        fontPopBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (ratePopover) ratePopover.classList.remove("open");
+          fontPopover.classList.toggle("open");
+        });
+      }
+      document.addEventListener("click", () => {
+        if (ratePopover) ratePopover.classList.remove("open");
+        if (fontPopover) fontPopover.classList.remove("open");
+      }, { once: true });
 
       cardEl.querySelectorAll(".font-btn").forEach(btn => {
         btn.addEventListener("click", () => {
