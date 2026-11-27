@@ -1559,6 +1559,7 @@
     const TTS_RATE_KEY = "yesoo_qt_tts_rate_v1";
     let ttsRate = Number(localStorage.getItem(TTS_RATE_KEY) || "1.0");
     let ttsState = "idle"; // idle | playing | paused
+    let ttsToken = 0; // 이전 낭독의 onend/onerror가 새 낭독 상태를 덮어쓰지 않게 하는 토큰
     const STAR_KEY = "yesoo_qt_starred_dates_v1";
     const MEMO_KEY = "yesoo_qt_memos_v1";
     let starredDates = [];
@@ -2106,6 +2107,7 @@
       });
 
       function stopSpeech() {
+        ttsToken += 1;
         try {
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         } catch {}
@@ -2161,6 +2163,8 @@
           showToast("이 브라우저에서는 음성 읽기를 지원하지 않아요. 크롬이나 사파리에서 열어 보세요.");
           return;
         }
+        ttsToken += 1;
+        const token = ttsToken;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(buildTtsText());
         utter.lang = "ko-KR";
@@ -2168,8 +2172,8 @@
         const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
         const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ko"));
         if (koVoice) utter.voice = koVoice;
-        utter.onend = () => { ttsState = "idle"; updateTtsUi(); };
-        utter.onerror = () => { ttsState = "idle"; updateTtsUi(); };
+        utter.onend = () => { if (token !== ttsToken) return; ttsState = "idle"; updateTtsUi(); };
+        utter.onerror = () => { if (token !== ttsToken) return; ttsState = "idle"; updateTtsUi(); };
         ttsState = "playing";
         updateTtsUi();
         window.speechSynthesis.speak(utter);
